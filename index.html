@@ -762,6 +762,62 @@ button {
     }
 }
 
+
+/* UK DERIVE MARKET TOOLBAR */
+.market-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: #101a2b;
+    border: 1px solid rgba(100,150,220,.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+
+.market-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.market-gold-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(212,175,55,.13);
+    color: #e6c66a;
+    font-size: 22px;
+}
+
+.market-identity strong {
+    display: block;
+    color: #fff;
+    font-size: 15px;
+}
+
+.market-identity small {
+    display: block;
+    color: #9aa9bd;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.market-symbol {
+    color: #8fc4ff;
+    background: rgba(60,130,255,.1);
+    border: 1px solid rgba(60,130,255,.25);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
 </style>
 </head>
 
@@ -875,6 +931,19 @@ button {
         </div>
 
         <div class="tradingview-panel">
+
+            <div class="market-toolbar">
+                <div class="market-identity">
+                    <div class="market-gold-icon">Au</div>
+                    <div>
+                        <strong>Gold / US Dollar</strong>
+                        <small>Precious Metals · Market Chart</small>
+                    </div>
+                </div>
+
+                <div class="market-symbol">OANDA:XAUUSD</div>
+            </div>
+
             <div class="tradingview-heading">
                 <div>
                     <span class="eyebrow">UK DERIVE MARKET TERMINAL</span>
