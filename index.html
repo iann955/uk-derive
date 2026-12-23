@@ -691,6 +691,77 @@ button {
         gap: 17px;
     }
 }
+
+/* UK DERIVE TRADINGVIEW PANEL */
+.tradingview-panel {
+    background: #080d18;
+    border: 1px solid rgba(60,130,255,.25);
+    border-radius: 18px;
+    padding: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.22);
+}
+
+.tradingview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+    color: #fff;
+}
+
+.tradingview-heading h3 {
+    margin: 8px 0 4px;
+    color: #fff;
+}
+
+.tradingview-heading p {
+    margin: 0;
+    color: #9aa9bd;
+    font-size: 13px;
+}
+
+.tv-status {
+    color: #75b7ff;
+    border: 1px solid rgba(75,150,255,.4);
+    border-radius: 30px;
+    padding: 8px 11px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tradingview-credit {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    color: #a6b4c8;
+    font-size: 12px;
+}
+
+.tradingview-credit a {
+    color: #74b8ff;
+    text-decoration: none;
+}
+
+@media(max-width:600px) {
+    .tradingview-panel {
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    .tradingview-widget-container {
+        height: 430px !important;
+    }
+
+    .tradingview-heading h3 {
+        font-size: 19px;
+    }
+}
+
 </style>
 </head>
 
@@ -795,99 +866,59 @@ button {
 <!-- MARKETS -->
 
 <section class="section markets" id="markets">
-
     <div class="section-inner">
 
         <div class="section-heading">
-
-            <div class="eyebrow">MARKET OPPORTUNITIES</div>
-
+            <div class="eyebrow">LIVE MARKET DATA</div>
             <h2>Explore the Markets</h2>
-
-            <p>
-                Discover a range of financial market categories
-                in one modern platform experience.
-            </p>
-
+            <p>Analyse global markets with TradingView charting.</p>
         </div>
 
-        <div class="market-grid">
+        <div class="tradingview-panel">
+            <div class="tradingview-heading">
+                <div>
+                    <span class="eyebrow">UK DERIVE MARKET TERMINAL</span>
+                    <h3>Gold / US Dollar</h3>
+                    <p>XAU/USD · Candlestick chart</p>
+                </div>
+                <span class="tv-status">TRADINGVIEW</span>
+            </div>
 
-            <article class="market-card">
+            <div class="tradingview-widget-container"
+                 style="height:520px;width:100%">
+                <div class="tradingview-widget-container__widget"
+                     style="height:calc(100% - 32px);width:100%">
+                </div>
 
-                <div class="market-icon">↗</div>
+                <script type="text/javascript"
+                    src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
+                    async>
+                {
+                    "autosize": true,
+                    "symbol": "OANDA:XAUUSD",
+                    "interval": "15",
+                    "timezone": "Africa/Nairobi",
+                    "theme": "dark",
+                    "style": "1",
+                    "locale": "en",
+                    "allow_symbol_change": true,
+                    "calendar": false,
+                    "support_host": "https://www.tradingview.com"
+                }
+                </script>
+            </div>
 
-                <h3>Forex</h3>
-
-                <p>
-                    Explore the global currency market
-                    and major currency pairs.
-                </p>
-
-                <a href="#contact" class="market-link">
-                    Explore Forex →
+            <div class="tradingview-credit">
+                <span>Chart provided by TradingView</span>
+                <a href="https://www.tradingview.com/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    TradingView ↗
                 </a>
-
-            </article>
-
-
-            <article class="market-card">
-
-                <div class="market-icon">▥</div>
-
-                <h3>Stocks</h3>
-
-                <p>
-                    Discover company shares and
-                    the wider stock market.
-                </p>
-
-                <a href="#contact" class="market-link">
-                    Explore Stocks →
-                </a>
-
-            </article>
-
-
-            <article class="market-card">
-
-                <div class="market-icon">⌁</div>
-
-                <h3>Indices</h3>
-
-                <p>
-                    Learn about major market indices
-                    and their movements.
-                </p>
-
-                <a href="#contact" class="market-link">
-                    Explore Indices →
-                </a>
-
-            </article>
-
-
-            <article class="market-card">
-
-                <div class="market-icon">◆</div>
-
-                <h3>Commodities</h3>
-
-                <p>
-                    Discover markets such as gold,
-                    silver and other commodities.
-                </p>
-
-                <a href="#contact" class="market-link">
-                    Explore Commodities →
-                </a>
-
-            </article>
-
+            </div>
         </div>
 
     </div>
-
 </section>
 
 
