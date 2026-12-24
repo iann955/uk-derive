@@ -338,7 +338,7 @@ $('registerForm').addEventListener('submit',async event=>{
     const {data,error}=await supabase.auth.signUp({
       email,password,
       options:{
-        emailRedirectTo:window.location.origin+window.location.pathname,
+        emailRedirectTo:'https://deriv-platform-nine.vercel.app/register.html',
         data:{full_name:name,phone,country}
       }
     });
@@ -389,7 +389,7 @@ $('resendEmailBtn').addEventListener('click',async()=>{
   try {
     const {error}=await supabase.auth.resend({
       type:'signup',email,
-      options:{emailRedirectTo:window.location.origin+window.location.pathname}
+      options:{emailRedirectTo:'https://deriv-platform-nine.vercel.app/register.html'}
     });
     if(error) throw error;
     showStatus('emailStatus','A new confirmation email has been requested. Check your inbox.','success');
