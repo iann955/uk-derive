@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>UK DERIVE | Open Account</title>
+<style>
+:root{
+  --bg:#080d19;--panel:#101a2b;--panel2:#0c1524;--line:#26364d;
+  --text:#f4f7fc;--muted:#94a3b8;--gold:#c6a66b;--gold2:#e4c98f;
+  --green:#35c997;--red:#f07878;--blue:#91b9e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;padding:28px 14px 40px;color:var(--text);
+  background:radial-gradient(ellipse at 50% -10%,#243653 0,transparent 48%),var(--bg);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,select{font:inherit}
+.page{width:100%;max-width:560px;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 25px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{
+  width:43px;height:43px;display:grid;place-items:center;border-radius:12px;
+  color:#111827;background:linear-gradient(145deg,var(--gold2),#a9874d);
+  font-weight:900;letter-spacing:-1px;box-shadow:0 7px 22px #c6a66b30
+}
+.brand-name{font-size:18px;font-weight:900;letter-spacing:1.4px}
+.brand-name span{color:var(--gold)}
+.secure{font-size:10px;letter-spacing:1px;color:var(--green);font-weight:800}
+.card{
+  padding:clamp(20px,5vw,32px);border:1px solid #2b3b52;border-radius:20px;
+  background:linear-gradient(160deg,#121e31,#0e1727 70%);box-shadow:0 24px 70px #0007
+}
+.eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:10px}
+.heading h1{font-size:clamp(25px,6vw,32px);line-height:1.15;margin-bottom:9px;letter-spacing:-.6px}
+.heading p,.muted{font-size:13px;line-height:1.65;color:var(--muted)}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:25px 0 22px}
+.progress-part{height:4px;border-radius:9px;background:#2b394d;overflow:hidden}
+.progress-part.active{background:var(--gold)}
+.progress-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:-14px;margin-bottom:25px}
+.progress-labels span{font-size:9px;color:#718096;text-align:center;letter-spacing:.3px}
+.progress-labels span.active{color:var(--gold2)}
+.step{display:none}
+.step.active{display:block;animation:appear .25s ease}
+@keyframes appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+.step-kicker{font-size:10px;letter-spacing:1.5px;color:var(--gold);font-weight:800;margin-bottom:13px}
+.step h2{font-size:21px;margin-bottom:7px}
+.step-intro{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:21px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px;color:#dce4ef}
+.control{position:relative}
+.control input,.control select{
+  display:block;width:100%;height:50px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);padding:0 14px;outline:none;font-size:14px;
+}
+.control input::placeholder{color:#718096}
+.control input:focus,.control select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c6a66b20}
+.control select{appearance:none}
+.select-arrow{position:absolute;right:15px;top:15px;color:var(--muted);pointer-events:none}
+.password-wrap input{padding-right:72px}
+.toggle-password{position:absolute;right:10px;top:10px;border:0;background:#1b2a40;color:var(--gold2);border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;min-height:49px;border-radius:10px;padding:12px 16px;font-size:12px;font-weight:900;letter-spacing:.7px;cursor:pointer;transition:.2s}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{border:1px solid #d6b879;color:#151a22;background:linear-gradient(135deg,var(--gold2),#b18e54);box-shadow:0 8px 22px #c6a66b20}
+.btn-primary:active{transform:scale(.99)}
+.btn-secondary{border:1px solid #3a4b63;background:#17253a;color:#e8edf5}
+.btn-quiet{border:0;background:transparent;color:var(--gold2);min-height:40px}
+.actions{display:grid;gap:10px;margin-top:18px}
+.status{display:none;padding:12px 13px;border-radius:10px;margin:14px 0;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.status.show{display:block}
+.status.info{background:#17283e;color:#bfd8f7;border:1px solid #2a4260}
+.status.success{background:#102d27;color:#a8f0d5;border:1px solid #235744}
+.status.error{background:#351d25;color:#ffc2c7;border:1px solid #67313d}
+.info-panel{padding:15px;border-radius:12px;background:#0b1525;border:1px solid var(--line);margin:15px 0}
+.info-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;margin-bottom:7px}
+.info-title .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.info-panel p{font-size:12px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+.email-address{color:var(--gold2);font-weight:700;overflow-wrap:anywhere}
+.code-input{letter-spacing:8px;text-align:center;font-size:20px!important;font-weight:800}
+.file-card{padding:15px;border:1px solid var(--line);border-radius:12px;background:#0b1525;margin:13px 0}
+.file-card label{display:block;font-size:12px;font-weight:800;margin-bottom:10px}
+.file-card input{width:100%;font-size:12px;color:var(--muted)}
+.file-name{font-size:11px;color:var(--green);margin-top:8px;overflow-wrap:anywhere}
+.footer{text-align:center;color:#718096;font-size:10px;line-height:1.8;margin-top:20px}
+.footer a{color:var(--gold2);text-decoration:none}
+@media(max-width:440px){
+ body{padding:17px 10px 30px}.topbar{margin-bottom:18px}.secure{font-size:8px}
+ .brand-name{font-size:16px}.grid-two{grid-template-columns:1fr;gap:0}
+ .progress-labels span{font-size:8px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topbar">
+  <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+    <div class="brand-mark">UK</div><div class="brand-name">UK <span>DERIVE</span></div>
+  </a>
+  <div class="secure">● SECURE REGISTRATION</div>
+</header>
+
+<main class="card">
+  <div class="heading">
+    <div class="eyebrow">UK DERIVE ACCOUNT</div>
+    <h1 id="pageTitle">Create your account</h1>
+    <p id="pageSubtitle">A few simple steps to set up your trading account.</p>
+  </div>
+
+  <div class="progress" aria-label="Registration progress">
+    <div class="progress-part active" id="bar1"></div>
+    <div class="progress-part" id="bar2"></div>
+    <div class="progress-part" id="bar3"></div>
+    <div class="progress-part" id="bar4"></div>
+  </div>
+  <div class="progress-labels">
+    <span class="active" id="label1">ACCOUNT</span>
+    <span id="label2">EMAIL</span>
+    <span id="label3">PHONE</span>
+    <span id="label4">IDENTITY</span>
+  </div>
+
+  <!-- STEP 1: ACCOUNT -->
+  <section class="step active" id="step1">
+    <div class="step-kicker">01 / ACCOUNT DETAILS</div>
+    <h2>Your details</h2>
+    <p class="step-intro">Enter your personal details to create your UK DERIVE login.</p>
+    <form id="registerForm">
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <div class="control"><input id="fullName" autocomplete="name" type="text" placeholder="Enter your full name" required></div>
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <div class="control"><input id="email" autocomplete="email" type="email" placeholder="name@example.com" required></div>
+      </div>
+      <div class="grid-two">
+        <div class="field">
+          <label for="phone">Phone number (with country code)</label>
+          <div class="control"><input id="phone" autocomplete="tel" type="tel" placeholder="+254712345678" required></div>
+        </div>
+        <div class="field">
+          <label for="country">Country</label>
+          <div class="control">
+            <select id="country" required>
+              <option value="">Select country</option><option>Kenya</option><option>Uganda</option><option>Tanzania</option>
+              <option>Nigeria</option><option>Ghana</option><option>South Africa</option><option>United Kingdom</option>
+              <option>United States</option><option>Other</option>
+            </select><span class="select-arrow">⌄</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="password">Create password</label>
+        <div class="control password-wrap"><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><button class="toggle-password" type="button" data-target="password">SHOW</button></div>
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="control password-wrap"><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required><button class="toggle-password" type="button" data-target="confirmPassword">SHOW</button></div>
+      </div>
+      <div id="accountStatus" class="status"></div>
+      <button class="btn btn-primary" id="createAccountBtn" type="submit">CREATE ACCOUNT&nbsp; →</button>
+      <p class="muted" style="margin-top:13px;font-size:11px">By continuing, you confirm that your registration details are accurate.</p>
+    </form>
+  </section>
+
+  <!-- STEP 2: EMAIL -->
+  <section class="step" id="step2">
+    <div class="step-kicker">02 / EMAIL CONFIRMATION</div>
+    <h2>Verify your email</h2>
+    <p class="step-intro">Confirm your email address before moving on to phone verification.</p>
+    <div class="info-panel">
+      <div class="info-title"><span class="dot"></span> Confirmation email</div>
+      <p>We sent a confirmation link to <span class="email-address" id="emailDisplay">your email address</span>. Open that email and tap its confirmation link. Return to this page after confirmation.</p>
+    </div>
+    <div id="emailStatus" class="status"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="checkEmailBtn" type="button">I HAVE CONFIRMED MY EMAIL</button>
+      <button class="btn btn-secondary" id="resendEmailBtn" type="button">RESEND CONFIRMATION EMAIL</button>
+      <button class="btn btn-quiet" id="backToAccountBtn" type="button">← Back to account details</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: PHONE -->
+  <section class="step" id="step3">
+    <div class="step-kicker">03 / PHONE VERIFICATION</div>
+    <h2>Verify your phone</h2>
+    <p class="step-intro">Your email is confirmed. Now verify the phone number linked to your account.</p>
+    <div class="info-panel">
+      <div class="info-title"><span class="dot"></span> SMS verification</div>
+      <p>A six-digit verification code will be sent to <span class="email-address" id="phoneDisplay">your phone number</span>. SMS delivery depends on the phone provider configured in Supabase.</p>
+    </div>
+    <div id="phoneStatus" class="status"></div>
+    <button class="btn btn-primary" id="sendPhoneBtn" type="button">SEND SMS CODE</button>
+    <div class="field" style="margin-top:19px">
+      <label for="phoneOtp">Six-digit SMS code</label>
+      <div class="control"><input class="code-input" id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="verifyPhoneBtn" type="button">VERIFY PHONE&nbsp; →</button>
+      <button class="btn btn-quiet" id="backToEmailBtn" type="button">← Back to email confirmation</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: IDENTITY -->
+  <section class="step" id="step4">
+    <div class="step-kicker">04 / IDENTITY CHECK</div>
+    <h2>Identity verification</h2>
+    <p class="step-intro">Your email and phone verification steps are complete. Identity document submission is shown here as a preparation step.</p>
+    <div class="info-panel">
+      <div class="info-title"><span class="dot"></span> Contact details verified</div>
+      <p id="verifiedSummary">Email and phone verification completed.</p>
+    </div>
+    <div class="field">
+      <label for="documentType">Document type</label>
+      <div class="control">
+        <select id="documentType">
+          <option value="">Choose document type</option><option value="National ID">National ID</option>
+          <option value="Passport">Passport</option><option value="Driving Licence">Driving licence</option>
+        </select><span class="select-arrow">⌄</span>
+      </div>
+    </div>
+    <div class="file-card">
+      <label for="identityFile">Identity document</label>
+      <input id="identityFile" type="file" accept="image/*,.pdf">
+      <div class="file-name" id="identityFileName"></div>
+    </div>
+    <div class="file-card">
+      <label for="selfieFile">Selfie photograph</label>
+      <input id="selfieFile" type="file" accept="image/*">
+      <div class="file-name" id="selfieFileName"></div>
+    </div>
+    <div class="info-panel">
+      <div class="info-title"><span class="dot"></span> Secure document handling</div>
+      <p>Document uploads and identity review are not connected yet. Files selected on this page remain on your device and are not sent to UK DERIVE. Do not select or submit real identity documents until a secure upload and review process is implemented.</p>
+    </div>
+    <div id="kycStatus" class="status"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="finishBtn" type="button">FINISH REGISTRATION</button>
+      <button class="btn btn-quiet" id="backToPhoneBtn" type="button">← Back to phone verification</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: COMPLETION -->
+  <section class="step" id="step5">
+    <div class="step-kicker">REGISTRATION STATUS</div>
+    <h2>Contact verification complete</h2>
+    <p class="step-intro">Your UK DERIVE login has been created and your email and phone have been verified.</p>
+    <div class="info-panel">
+      <div class="info-title"><span class="dot"></span> Account status</div>
+      <p>Email: <strong style="color:var(--green)">Verified</strong><br>Phone: <strong style="color:var(--green)">Verified</strong><br>Identity review: <strong style="color:var(--gold2)">Pending secure KYC setup</strong></p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="index.html" style="display:grid;place-items:center;text-decoration:none">RETURN TO UK DERIVE</a>
+    </div>
+  </section>
+</main>
+<div class="footer">UK DERIVE · Account registration<br><a href="index.html">Return to homepage</a><br>Never share your password or verification codes.</div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://wtxtihogsytstelqseog.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let currentPhone = '';
+let currentEmail = '';
+let emailVerified = false;
+let phoneVerified = false;
+let phoneOtpRequested = false;
+
+function showStatus(id, message, type='info') {
+  const box = $(id);
+  box.textContent = message;
+  box.className = 'status show ' + type;
+}
+function clearStatus(id) {
+  const box = $(id);
+  if (box) { box.textContent=''; box.className='status'; }
+}
+function setStep(step) {
+  for (let n=1;n<=5;n++) {
+    $('step'+n).classList.toggle('active', n===step);
+    if (n<=4) $('bar'+n).classList.toggle('active', n<=step);
+    if (n<=4) $('label'+n).classList.toggle('active', n<=step);
+  }
+  const titles = {
+    1:['Create your account','A few simple steps to set up your trading account.'],
+    2:['Verify your email','Confirm your email address before moving on to phone verification.'],
+    3:['Verify your phone','Your email is confirmed. Complete phone verification next.'],
+    4:['Identity verification','Your contact details are verified. Identity review is a separate step.'],
+    5:['Registration status','Your email and phone verification are complete.']
+  };
+  $('pageTitle').textContent=titles[step][0];
+  $('pageSubtitle').textContent=titles[step][1];
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function normalisePhone(value) {
+  return value.replace(/[\s()-]/g,'');
+}
+function isConfirmed(user) {
+  return !!(user && user.email_confirmed_at);
+}
+
+document.querySelectorAll('.toggle-password').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const input=$(button.dataset.target);
+    const reveal=input.type==='password';
+    input.type=reveal?'text':'password';
+    button.textContent=reveal?'HIDE':'SHOW';
+  });
+});
+
+$('registerForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  clearStatus('accountStatus');
+
+  const name=$('fullName').value.trim();
+  const email=$('email').value.trim();
+  const phone=normalisePhone($('phone').value);
+  const country=$('country').value;
+  const password=$('password').value;
+  const confirmPassword=$('confirmPassword').value;
+
+  if(password.length<8) return showStatus('accountStatus','Password must contain at least 8 characters.','error');
+  if(password!==confirmPassword) return showStatus('accountStatus','Your passwords do not match.','error');
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)) return showStatus('accountStatus','Enter your phone number with country code, for example +254712345678.','error');
+
+  const button=$('createAccountBtn');
+  button.disabled=true;button.textContent='CREATING ACCOUNT...';
+  try {
+    currentPhone=phone;currentEmail=email;
+    const {data,error}=await supabase.auth.signUp({
+      email,password,
+      options:{
+        emailRedirectTo:window.location.origin+window.location.pathname,
+        data:{full_name:name,phone,country}
+      }
+    });
+    if(error) throw error;
+
+    $('emailDisplay').textContent=email;
+    $('phoneDisplay').textContent=phone;
+    showStatus('emailStatus',
+      data.session && isConfirmed(data.session.user)
+        ? 'Your email is already confirmed. Continue to the email check below.'
+        : 'Account created. Check your inbox and follow the confirmation link. Return to this page after confirming.',
+      'info');
+    setStep(2);
+  } catch(error) {
+    showStatus('accountStatus',error.message||'Account creation failed.','error');
+  } finally {
+    button.disabled=false;button.textContent='CREATE ACCOUNT →';
+  }
+});
+
+$('checkEmailBtn').addEventListener('click',async()=>{
+  const button=$('checkEmailBtn');
+  button.disabled=true;button.textContent='CHECKING...';
+  try {
+    const {data,error}=await supabase.auth.getUser();
+    if(error) throw error;
+    if(!data.user || !isConfirmed(data.user)) {
+      throw new Error('Email is not confirmed yet. Open the confirmation email link, then return here.');
+    }
+    emailVerified=true;
+    currentEmail=data.user.email||currentEmail;
+    currentPhone=data.user.user_metadata?.phone||currentPhone;
+    if(!currentPhone) throw new Error('Your saved phone number was not found. Please contact support.');
+    $('phoneDisplay').textContent=currentPhone;
+    showStatus('emailStatus','Email successfully verified. You can now continue to phone verification.','success');
+    setStep(3);
+  } catch(error) {
+    showStatus('emailStatus',error.message||'Could not verify email.','error');
+  } finally {
+    button.disabled=false;button.textContent='I HAVE CONFIRMED MY EMAIL';
+  }
+});
+
+$('resendEmailBtn').addEventListener('click',async()=>{
+  const email=currentEmail||$('email').value.trim();
+  if(!email) return showStatus('emailStatus','Enter your email address first.','error');
+  const button=$('resendEmailBtn');button.disabled=true;button.textContent='SENDING...';
+  try {
+    const {error}=await supabase.auth.resend({
+      type:'signup',email,
+      options:{emailRedirectTo:window.location.origin+window.location.pathname}
+    });
+    if(error) throw error;
+    showStatus('emailStatus','A new confirmation email has been requested. Check your inbox.','success');
+  } catch(error) {
+    showStatus('emailStatus',error.message||'Could not resend confirmation email.','error');
+  } finally {
+    button.disabled=false;button.textContent='RESEND CONFIRMATION EMAIL';
+  }
+});
+
+$('sendPhoneBtn').addEventListener('click',async()=>{
+  if(!emailVerified) return showStatus('phoneStatus','Confirm your email before requesting phone verification.','error');
+  const button=$('sendPhoneBtn');button.disabled=true;button.textContent='REQUESTING CODE...';
+  try {
+    const {data,error}=await supabase.auth.updateUser({phone:currentPhone});
+    if(error) throw error;
+    phoneOtpRequested=true;
+    showStatus('phoneStatus','Phone verification was requested. If your Supabase phone provider is configured, enter the SMS code sent to '+currentPhone+'.','success');
+  } catch(error) {
+    showStatus('phoneStatus',error.message||'Could not request phone verification. Check your Supabase phone provider settings.','error');
+  } finally {
+    button.disabled=false;button.textContent='SEND SMS CODE';
+  }
+});
+
+$('verifyPhoneBtn').addEventListener('click',async()=>{
+  if(!emailVerified) return showStatus('phoneStatus','Confirm your email first.','error');
+  if(!phoneOtpRequested) return showStatus('phoneStatus','Request an SMS code first.','error');
+  const token=$('phoneOtp').value.trim();
+  if(!/^\d{6}$/.test(token)) return showStatus('phoneStatus','Enter the six-digit SMS code.','error');
+  const button=$('verifyPhoneBtn');button.disabled=true;button.textContent='VERIFYING...';
+  try {
+    const {data,error}=await supabase.auth.verifyOtp({phone:currentPhone,token,type:'phone_change'});
+    if(error) throw error;
+    phoneVerified=true;
+    currentPhone=data.user?.phone||currentPhone;
+    $('verifiedSummary').textContent='Email verified: '+(currentEmail||'confirmed')+'. Phone verified: '+currentPhone+'.';
+    showStatus('phoneStatus','Phone successfully verified.','success');
+    setStep(4);
+  } catch(error) {
+    showStatus('phoneStatus',error.message||'Phone verification failed.','error');
+  } finally {
+    button.disabled=false;button.textContent='VERIFY PHONE →';
+  }
+});
+
+$('finishBtn').addEventListener('click',()=>{
+  if(!emailVerified||!phoneVerified) {
+    return showStatus('kycStatus','Complete email and phone verification first.','error');
+  }
+  const documentType=$('documentType').value;
+  const identityFile=$('identityFile').files[0];
+  const selfieFile=$('selfieFile').files[0];
+  if((identityFile||selfieFile||documentType) && (!documentType||!identityFile||!selfieFile)) {
+    return showStatus('kycStatus','If you choose to prepare files, select a document type, identity document and selfie.','error');
+  }
+  showStatus('kycStatus',
+    'Your account contact verification is complete. Identity verification remains pending because secure document upload and review are not connected. No files have been uploaded.',
+    'info');
+  setStep(5);
+});
+
+$('backToAccountBtn').addEventListener('click',()=>setStep(1));
+$('backToEmailBtn').addEventListener('click',()=>setStep(2));
+$('backToPhoneBtn').addEventListener('click',()=>setStep(3));
+
+$('identityFile').addEventListener('change',event=>{
+  $('identityFileName').textContent=event.target.files[0]?.name||'';
+});
+$('selfieFile').addEventListener('change',event=>{
+  $('selfieFileName').textContent=event.target.files[0]?.name||'';
+});
+
+async function restoreSession() {
+  try {
+    const {data,error}=await supabase.auth.getSession();
+    if(error) throw error;
+    const user=data.session?.user;
+    if(user && isConfirmed(user)) {
+      emailVerified=true;
+      currentEmail=user.email||'';
+      currentPhone=user.user_metadata?.phone||user.phone||'';
+      $('emailDisplay').textContent=currentEmail;
+      $('phoneDisplay').textContent=currentPhone||'phone number on your account';
+      showStatus('emailStatus','Your email confirmation has been detected. Press the confirmation button to continue.','success');
+      setStep(2);
+    }
+  } catch(error) {
+    console.error('Session restoration error:',error);
+  }
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(session?.user && isConfirmed(session.user)) {
+    emailVerified=true;
+    currentEmail=session.user.email||currentEmail;
+    currentPhone=session.user.user_metadata?.phone||currentPhone||'';
+    $('emailDisplay').textContent=currentEmail;
+    $('phoneDisplay').textContent=currentPhone||'phone number on your account';
+    showStatus('emailStatus','Email confirmation detected. Press the button to continue.','success');
+  }
+});
+restoreSession();
+</script>
+</body>
+</html>
