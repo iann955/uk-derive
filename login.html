@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log In | UK DERIVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#18202d;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{background:#fff;width:100%;max-width:430px;padding:36px;border-radius:16px;box-shadow:0 12px 40px #18202d12}
+.logo{text-align:center;font-size:25px;font-weight:900;letter-spacing:1px;margin-bottom:30px}
+.logo span{color:#e53945}
+h1{text-align:center;font-size:27px;margin:0 0 9px}
+.sub{text-align:center;color:#687386;font-size:14px;margin-bottom:28px}
+label{display:block;font-size:13px;font-weight:700;margin:17px 0 8px}
+input{width:100%;padding:14px;border:1px solid #d8dee8;border-radius:8px;font-size:15px;outline:none}
+input:focus{border-color:#e53945}
+button{width:100%;padding:14px;border:0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:18px}
+.primary{background:#e53945;color:white}
+.google{background:#fff;border:1px solid #dadce0;color:#3c4043;display:flex;align-items:center;justify-content:center;gap:12px;font-family:Arial,sans-serif;font-size:14px;font-weight:600;box-shadow:0 1px 2px #00000012;transition:background .2s,border-color .2s}.google:hover{background:#f8faff;border-color:#c5c9d0}
+.links{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:13px}
+a{color:#d92f3c;text-decoration:none;font-weight:700}
+.status{display:none;padding:12px;border-radius:7px;background:#fff0f0;color:#b42330;font-size:13px;margin-top:16px;line-height:1.5}
+.status.show{display:block}
+.divider{text-align:center;color:#87909e;font-size:12px;margin:20px 0}
+.footer{text-align:center;color:#8992a0;font-size:12px;margin-top:28px}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px}
+.toggle{position:absolute;right:10px;top:10px;width:auto;margin:0;padding:7px;background:none;color:#d92f3c;font-size:12px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo"><span>UK</span> DERIVE</div>
+  <h1 id="heading">Welcome back</h1>
+  <p class="sub" id="subtitle">Log in to your UK DERIVE account</p>
+
+  <form id="loginForm">
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="email" placeholder="Enter your email" required>
+    <label for="password">Password</label>
+    <div class="password-wrap">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button class="toggle" type="button" id="togglePassword">Show</button>
+    </div>
+    <button class="primary" id="loginBtn" type="submit">Log In</button>
+  </form>
+
+  <div id="recovery" hidden>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" placeholder="Enter new password">
+    <button class="primary" id="updatePassword" type="button">Update Password</button>
+  </div>
+
+  <div class="divider">OR</div>
+  <button class="google" id="googleBtn" type="button">
+  <svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
+    <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44z"/>
+    <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.2H5.8a20 20 0 0 0 0 17.6z"/>
+    <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.2l6.8 5.2C14.2 15.6 18.7 12 24 12z"/>
+  </svg>
+  <span>Continue with Google</span>
+</button>
+  <div id="status" class="status" role="status"></div>
+
+  <div class="links">
+    <a href="register.html">Create Account</a>
+    <a href="#" id="forgotLink">Forgot password?</a>
+  </div>
+  <div class="footer">UK DERIVE · Secure account access<br><a href="index.html">Return to homepage</a></div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient('https://wtxtihogsytstelqseog.supabase.co','sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm');
+const $ = id => document.getElementById(id);
+const status = (message) => {
+  $('status').textContent = message;
+  $('status').classList.add('show');
+};
+
+$('togglePassword').onclick = () => {
+  const field = $('password');
+  field.type = field.type === 'password' ? 'text' : 'password';
+  $('togglePassword').textContent = field.type === 'password' ? 'Show' : 'Hide';
+};
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('loginBtn').disabled = true;
+  $('loginBtn').textContent = 'Signing in...';
+  const {data,error} = await supabase.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+  $('loginBtn').disabled = false;
+  $('loginBtn').textContent = 'Log In';
+  if(error) return status(error.message);
+  if(data.session) window.location.href = 'index.html';
+});
+
+$('googleBtn').onclick = async () => {
+  const {error} = await supabase.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.origin + '/login.html'}
+  });
+  if(error) status(error.message);
+};
+
+$('forgotLink').onclick = async e => {
+  e.preventDefault();
+  const email = $('email').value.trim();
+  if(!email) return status('Enter your email address first.');
+  const {error} = await supabase.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin + '/login.html'
+  });
+  if(error) return status(error.message);
+  status('Password reset requested. Check your email inbox.');
+};
+
+$('updatePassword').onclick = async () => {
+  const password = $('newPassword').value;
+  if(password.length < 8) return status('Use a password with at least 8 characters.');
+  const {error} = await supabase.auth.updateUser({password});
+  if(error) return status(error.message);
+  status('Password updated successfully. You can now log in.');
+  $('recovery').hidden = true;
+  $('loginForm').hidden = false;
+};
+
+supabase.auth.onAuthStateChange(async (event,session) => {
+  if(event === 'PASSWORD_RECOVERY'){
+    $('heading').textContent = 'Reset your password';
+    $('subtitle').textContent = 'Choose a new password for your account';
+    $('loginForm').hidden = true;
+    $('googleBtn').hidden = true;
+    $('recovery').hidden = false;
+  }
+});
+</script>
+</body>
+</html>
