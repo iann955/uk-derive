@@ -329,7 +329,11 @@ $('registerForm').addEventListener('submit',async event=>{
 
   if(password.length<8) return showStatus('accountStatus','Password must contain at least 8 characters.','error');
   if(password!==confirmPassword) return showStatus('accountStatus','Your passwords do not match.','error');
-  if(!/^\+[1-9]\d{7,14}$/.test(phone)) return showStatus('accountStatus','Enter your phone number with country code, for example +254712345678.','error');
+  const validPhone = phone.startsWith('+254')
+    ? /^\+254[17]\d{8}$/.test(phone)
+    : /^\+[1-9]\d{7,14}$/.test(phone);
+
+  if(!validPhone) return showStatus('accountStatus','Enter a valid phone number. Kenyan numbers must have 9 digits after +254, for example +254701234567.','error');
 
   const button=$('createAccountBtn');
   button.disabled=true;button.textContent='CREATING ACCOUNT...';
