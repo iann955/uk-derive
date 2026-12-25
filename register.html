@@ -229,14 +229,9 @@ button,input,select{font:inherit}
       <input id="identityFile" type="file" accept="image/*,.pdf">
       <div class="file-name" id="identityFileName"></div>
     </div>
-    <div class="file-card">
-      <label for="selfieFile">Selfie photograph</label>
-      <input id="selfieFile" type="file" accept="image/*">
-      <div class="file-name" id="selfieFileName"></div>
-    </div>
     <div class="info-panel">
       <div class="info-title"><span class="dot"></span> Secure document handling</div>
-      <p>Document uploads and identity review are not connected yet. Files selected on this page remain on your device and are not sent to UK DERIVE. Do not select or submit real identity documents until a secure upload and review process is implemented.</p>
+      <p>Your identity document is uploaded to private storage and your submission is recorded for review. Automatic OCR name matching is not enabled yet. Final identity approval or rejection requires administrator review. Phone ownership is not verified.</p>
     </div>
     <div id="kycStatus" class="status"></div>
     <div class="actions">
@@ -411,8 +406,8 @@ $('continuePhoneBtn').addEventListener('click',async()=>{
 
   const phone=normalisePhone(currentPhone || $('phone').value);
   const validPhone=phone.startsWith('+254')
-    ? /^\\+254[17]\\d{8}$/.test(phone)
-    : /^\\+[1-9]\\d{7,14}$/.test(phone);
+    ? /^\+254[17]\d{8}$/.test(phone)
+    : /^\+[1-9]\d{7,14}$/.test(phone);
 
   if(!validPhone) return showStatus('phoneStatus','Please return to account details and enter a valid phone number.','error');
 
@@ -440,20 +435,89 @@ $('continuePhoneBtn').addEventListener('click',async()=>{
   setStep(4);
 });
 
-$('finishBtn').addEventListener('click',()=>{
+$('finishBtn').addEventListener('click',async()=>{
   if(!emailVerified) {
-    return showStatus('kycStatus','Confirm your email before finishing registration.','error');
+    return showStatus('kycStatus','Confirm your email before submitting your identity document.','error');
   }
+
   const documentType=$('documentType').value;
   const identityFile=$('identityFile').files[0];
-  const selfieFile=$('selfieFile').files[0];
-  if((identityFile||selfieFile||documentType) && (!documentType||!identityFile||!selfieFile)) {
-    return showStatus('kycStatus','If you choose to prepare files, select a document type, identity document and selfie.','error');
+
+  if(!documentType) {
+    return showStatus('kycStatus','Choose your document type.','error');
   }
-  showStatus('kycStatus',
-    'Your email is verified. Phone ownership is not verified. Identity verification remains pending because secure document upload and review are not connected. No files have been uploaded.',
-    'info');
-  setStep(5);
+
+  if(!identityFile) {
+    return showStatus('kycStatus','Select your identity document.','error');
+  }
+
+  const allowedTypes={
+    'image/jpeg':'jpg',
+    'image/png':'png',
+    'application/pdf':'pdf'
+  };
+
+  if(!allowedTypes[identityFile.type]) {
+    return showStatus('kycStatus','Only JPEG, PNG and PDF documents are accepted.','error');
+  }
+
+  if(identityFile.size===0 || identityFile.size>10*1024*1024) {
+    return showStatus('kycStatus','Your document must be larger than 0 bytes and no more than 10 MB.','error');
+  }
+
+  const button=$('finishBtn');
+  let uploadedPath=null;
+  button.disabled=true;
+  button.textContent='SUBMITTING DOCUMENT...';
+
+  try {
+    const {data:userData,error:userError}=await supabase.auth.getUser();
+    if(userError || !userData.user || !userData.user.email_confirmed_at) {
+      throw new Error('Your confirmed login session could not be verified. Please log in again.');
+    }
+
+    const user=userData.user;
+    const extension=allowedTypes[identityFile.type];
+    const filePath=user.id+'/'+crypto.randomUUID()+'.'+extension;
+
+    const {error:uploadError}=await supabase.storage
+      .from('identity-documents')
+      .upload(filePath,identityFile,{
+        contentType:identityFile.type,
+        upsert:false
+      });
+
+    if(uploadError) throw uploadError;
+    uploadedPath=filePath;
+
+    const {data:result,error:submitError}=await supabase.functions.invoke('smooth-function',{
+      body:{
+        file_path:filePath,
+        document_type:documentType
+      }
+    });
+
+    if(submitError) throw submitError;
+    if(!result || result.success!==true) {
+      throw new Error(result?.error || 'The verification submission was not recorded.');
+    }
+
+    showStatus(
+      'kycStatus',
+      'Identity document uploaded and submission recorded. Review status: PENDING. Automatic OCR name matching is not enabled yet. Phone ownership is not verified. Final approval requires admin review.',
+      'success'
+    );
+    setStep(5);
+
+  } catch(error) {
+    if(uploadedPath) {
+      await supabase.storage.from('identity-documents').remove([uploadedPath]);
+    }
+    showStatus('kycStatus',error.message || 'Document submission failed. Please try again.','error');
+  } finally {
+    button.disabled=false;
+    button.textContent='FINISH REGISTRATION';
+  }
 });
 
 $('backToAccountBtn').addEventListener('click',()=>setStep(1));
@@ -462,9 +526,6 @@ $('backToPhoneBtn').addEventListener('click',()=>setStep(3));
 
 $('identityFile').addEventListener('change',event=>{
   $('identityFileName').textContent=event.target.files[0]?.name||'';
-});
-$('selfieFile').addEventListener('change',event=>{
-  $('selfieFileName').textContent=event.target.files[0]?.name||'';
 });
 
 async function restoreSession() {
@@ -493,6 +554,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
     $('emailDisplay').textContent=currentEmail;
     $('phoneDisplay').textContent=currentPhone||'phone number on your account';
     showStatus('emailStatus','Email confirmation detected. Press the button to continue.','success');
+    setStep(2);
   }
 });
 restoreSession();

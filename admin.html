@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111c2e">
+<title>UK DERIVE | Admin Review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#172033;font-family:Arial,sans-serif}
+header{background:#111c2e;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+header strong{font-size:20px;letter-spacing:1px}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 15px;font-weight:bold}
+.logout{background:white;color:#172033}
+main{max-width:1100px;margin:30px auto;padding:0 16px}
+h1{font-size:25px}
+.muted{color:#68758a;font-size:14px}
+.panel{background:white;border:1px solid #e3e8ef;border-radius:12px;padding:20px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:white;padding:18px;border:1px solid #e3e8ef;border-radius:10px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.submission{background:white;border:1px solid #e3e8ef;border-radius:12px;padding:18px;margin:14px 0}
+.details{font-size:13px;line-height:1.8;color:#526078;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.approve{background:#147d4b;color:white}
+.reject{background:#b42332;color:white}
+.open{background:#e9eef5;color:#172033}
+.refresh{background:#172c49;color:white}
+.status{display:inline-block;padding:6px 9px;background:#fff1ce;color:#77520b;border-radius:6px;font-size:12px}
+#message{padding:12px;border-radius:8px;background:#edf2f8;font-size:13px;white-space:pre-wrap}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}main{margin:20px auto}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <strong>UK DERIVE · ADMIN</strong>
+ <button class="logout" id="logoutBtn">LOG OUT</button>
+</header>
+<main>
+ <h1>Identity review</h1>
+ <p class="muted" id="adminEmail">Checking administrator access...</p>
+ <div id="message">Connecting securely...</div>
+ <section class="stats">
+  <div class="stat">Pending<strong id="pendingCount">—</strong></div>
+  <div class="stat">Approved<strong id="approvedCount">—</strong></div>
+  <div class="stat">Rejected<strong id="rejectedCount">—</strong></div>
+ </section>
+ <section class="panel">
+  <button class="refresh" id="refreshBtn">REFRESH SUBMISSIONS</button>
+  <p class="muted">Customer identity documents are stored in private storage. Opening a document uses a temporary signed link.</p>
+ </section>
+ <section id="submissions"></section>
+</main>
+
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL='https://wtxtihogsytstelqseog.supabase.co';
+const SUPABASE_KEY='sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm';
+const ADMIN_UID='b1e1b7e5-1fda-4e9b-9f64-624dfd4c69ac';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+
+function message(text){
+ $('message').textContent=text;
+}
+
+function safeText(value){
+ return String(value??'');
+}
+
+async function checkAdmin(){
+ const {data,error}=await supabase.auth.getUser();
+ if(error||!data.user){
+  window.location.replace('login.html');
+  return false;
+ }
+ if(!data.user.email_confirmed_at || data.user.id!==ADMIN_UID || data.user.email?.toLowerCase()!=='iank73877@gmail.com'){
+  document.body.innerHTML='<main style="margin:15vh auto;max-width:500px;padding:25px;font-family:Arial"><h2>Access denied</h2><p>This account is not authorized to access the administrator panel.</p><a href="dashboard.html">Return to dashboard</a></main>';
+  return false;
+ }
+ $('adminEmail').textContent='Signed in as '+data.user.email;
+ return true;
+}
+
+function card(record){
+ const el=document.createElement('article');
+ el.className='submission';
+ const heading=document.createElement('h3');
+ heading.textContent='Identity submission';
+ const badge=document.createElement('span');
+ badge.className='status';
+ badge.textContent=safeText(record.status).toUpperCase();
+ const details=document.createElement('div');
+ details.className='details';
+ details.textContent=
+  'Submission ID: '+safeText(record.id)+'\\n'+
+  'Customer ID: '+safeText(record.user_id)+'\\n'+
+  'Document type: '+safeText(record.document_type)+'\\n'+
+  'Name match: '+safeText(record.name_match_status)+'\\n'+
+  'Submitted: '+safeText(record.submitted_at);
+ el.append(heading,badge,details);
+
+ const actions=document.createElement('div');
+ actions.className='actions';
+ const open=document.createElement('button');
+ open.className='open';
+ open.textContent='OPEN ID DOCUMENT';
+ open.addEventListener('click',()=>openDocument(record));
+ actions.append(open);
+
+ if(record.status==='pending'){
+  const approve=document.createElement('button');
+  approve.className='approve';
+  approve.textContent='APPROVE';
+  approve.addEventListener('click',()=>review(record,'approved'));
+  const reject=document.createElement('button');
+  reject.className='reject';
+  reject.textContent='REJECT';
+  reject.addEventListener('click',()=>review(record,'rejected'));
+  actions.append(approve,reject);
+ }
+ el.append(actions);
+ return el;
+}
+
+async function loadSubmissions(){
+ message('Loading submissions...');
+ $('submissions').replaceChildren();
+
+ const {data,error}=await supabase
+  .from('identity_verifications')
+  .select('id,user_id,document_type,file_path,status,name_match_status,submitted_at')
+  .order('submitted_at',{ascending:false});
+
+ if(error){
+  message('Could not load submissions: '+error.message);
+  return;
+ }
+
+ const records=data||[];
+ $('pendingCount').textContent=records.filter(x=>x.status==='pending').length;
+ $('approvedCount').textContent=records.filter(x=>x.status==='approved').length;
+ $('rejectedCount').textContent=records.filter(x=>x.status==='rejected').length;
+
+ if(!records.length){
+  message('No identity submissions found.');
+  return;
+ }
+
+ message(records.length+' submission(s) loaded.');
+ records.forEach(record=>$('submissions').append(card(record)));
+}
+
+async function openDocument(record){
+ const documentWindow=window.open('about:blank','_blank');
+ if(!documentWindow){
+  message('Allow pop-ups to open the identity document.');
+  return;
+ }
+ documentWindow.opener=null;
+
+ const {data,error}=await supabase.storage
+  .from('identity-documents')
+  .createSignedUrl(record.file_path,60);
+
+ if(error){
+  documentWindow.close();
+  message('Could not open document: '+error.message);
+  return;
+ }
+ documentWindow.location.href=data.signedUrl;
+}
+
+async function review(record,status){
+ const action=status==='approved'?'approve':'reject';
+ if(!confirm('Are you sure you want to '+action+' this identity submission?')) return;
+
+ message('Saving review...');
+ const {data:userData,error:userError}=await supabase.auth.getUser();
+ if(userError||!userData.user||userData.user.id!==ADMIN_UID){
+  message('Administrator session check failed. Please log in again.');
+  return;
+ }
+
+ const {data,error}=await supabase
+  .from('identity_verifications')
+  .update({
+   status,
+   reviewed_at:new Date().toISOString(),
+   reviewed_by:ADMIN_UID
+  })
+  .eq('id',record.id)
+  .eq('status','pending')
+  .select('id')
+  .maybeSingle();
+
+ if(error){
+  message('Review could not be saved: '+error.message);
+  return;
+ }
+ if(!data){
+  message('No pending submission was updated. Refresh and check its status.');
+  return;
+ }
+
+ message('Submission '+status+'.');
+ await loadSubmissions();
+}
+
+$('refreshBtn').addEventListener('click',loadSubmissions);
+$('logoutBtn').addEventListener('click',async()=>{
+ await supabase.auth.signOut();
+ window.location.replace('login.html');
+});
+
+if(await checkAdmin()){
+ await loadSubmissions();
+}
+</script>
+</body>
+</html>
