@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Dashboard | UK DERIVE</title>
+<style>
+:root{--red:#e53945;--navy:#111c2e;--muted:#718096;--line:#e8edf3}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#172033;font-family:Arial,sans-serif}
+a{text-decoration:none;color:inherit}
+.top{height:70px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}
+.top-right{display:flex;align-items:center;gap:20px;font-size:14px}
+.logout{border:1px solid var(--line);background:white;padding:10px 17px;border-radius:8px;cursor:pointer;font-weight:bold}
+.wrap{max-width:1200px;margin:auto;padding:28px 22px 100px}
+.welcome{background:var(--navy);color:white;padding:25px 28px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.welcome h1{font-size:25px;margin:0 0 8px}.welcome p{margin:0;color:#c5cfdd;font-size:14px}
+.statuses{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.status{background:#26354a;color:#fff;padding:9px 12px;border-radius:7px;font-size:12px}
+.status b{color:#65dda0}.status.pending b{color:#ffd16a}
+.heading{font-size:21px;margin:30px 0 15px}
+.accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.account{background:white;border:1px solid var(--line);border-radius:13px;padding:22px;min-height:150px}
+.account h3{margin:0 0 12px;font-size:17px}.account p{color:var(--muted);font-size:13px;margin:0 0 18px}
+.account strong{font-size:24px}.account small{display:block;color:var(--muted);margin-top:7px}
+.section-title{display:flex;align-items:center;justify-content:space-between}
+.section-title span{font-size:12px;color:var(--muted)}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.product{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;text-align:left;min-height:145px;cursor:pointer;transition:.2s}
+.product:hover,.product:focus{border-color:var(--red);box-shadow:0 5px 20px #17203312;outline:none}
+.product .symbol{font-size:25px;margin-bottom:14px}
+.product h3{margin:0 0 7px;font-size:16px}.product p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.product.selected{border:2px solid var(--red);background:#fffafa}
+.selection{margin-top:15px;color:var(--muted);font-size:13px}
+.highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.highlight{background:white;border:1px solid var(--line);padding:20px;border-radius:12px}
+.highlight h3{margin:0 0 8px;font-size:15px}.highlight p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.bottom{display:none}
+.notice{background:#fff8e8;border:1px solid #f3dfad;color:#76551a;border-radius:9px;padding:13px;font-size:13px;margin-top:18px}
+@media(max-width:700px){
+ .top{height:60px;padding:0 16px}.top-right{gap:10px}.top-right span{display:none}
+ .wrap{padding:17px 14px 100px}.welcome{padding:21px 18px;display:block}
+ .welcome h1{font-size:21px}.statuses{gap:7px}.status{font-size:11px;padding:8px}
+ .heading{font-size:19px;margin-top:25px}
+ .accounts{grid-template-columns:1fr 1fr;gap:10px}
+ .account{padding:15px;min-height:130px}.account strong{font-size:20px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product{padding:15px;min-height:135px}.product h3{font-size:14px}
+ .highlights{grid-template-columns:1fr}
+ .bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:11px 3px calc(11px + env(safe-area-inset-bottom));z-index:8}
+ .bottom a{font-size:11px;color:#586477;text-align:center}
+ .bottom a.active{color:var(--red);font-weight:bold}
+}
+@media(min-width:1000px){.wrap{padding-top:35px}.welcome{padding:32px}.product{min-height:160px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="logo" href="index.html"><span>UK</span> DERIVE</a>
+ <div class="top-right"><span id="userEmail">Account</span><button class="logout" id="logoutBtn">Log Out</button></div>
+</header>
+
+<main class="wrap" id="dashboard" hidden>
+ <section class="welcome">
+  <div><h1>Welcome to UK DERIVE</h1><p>Your trading account overview</p></div>
+  <div class="statuses">
+   <div class="status">Email: <b>Verified</b></div>
+   <div class="status">Phone: <b>Verified</b></div>
+   <div class="status pending">Identity: <b>Pending review</b></div>
+  </div>
+ </section>
+
+ <div class="notice">Your contact details are verified. Identity review is pending. Secure identity-document submission and review will be introduced separately.</div>
+
+ <div class="section-title"><h2 class="heading">Your accounts</h2><span>Demo environment</span></div>
+ <section class="accounts">
+  <article class="account"><h3>Options account</h3><p>Practice options trading</p><strong>$0.00</strong><small>Demo balance</small></article>
+  <article class="account"><h3>CFD account</h3><p>Practice CFD trading</p><strong>$0.00</strong><small>Demo balance</small></article>
+ </section>
+
+ <div class="section-title"><h2 class="heading">Explore UK DERIVE</h2><span>Choose a product</span></div>
+ <section class="products">
+  <button class="product" data-product="Options"><div class="symbol">📊</div><h3>Options</h3><p>Explore options trading</p></button>
+  <button class="product" data-product="CFDs"><div class="symbol">📈</div><h3>CFDs</h3><p>Explore CFD markets</p></button>
+  <button class="product" data-product="Exchange"><div class="symbol">⇄</div><h3>Exchange</h3><p>Explore currency exchange</p></button>
+  <button class="product" data-product="TradingView"><div class="symbol">🕯️</div><h3>TradingView</h3><p>View market charts</p></button>
+  <button class="product" data-product="Portfolio"><div class="symbol">💼</div><h3>Portfolio</h3><p>View your account overview</p></button>
+  <button class="product" data-product="Demo account"><div class="symbol">＋</div><h3>Demo account</h3><p>Practice in a demo environment</p></button>
+ </section>
+ <p class="selection" id="selection">Choose a product to continue. No product has been selected.</p>
+
+ <h2 class="heading">Highlights</h2>
+ <section class="highlights">
+  <article class="highlight"><h3>Explore the markets</h3><p>Discover the instruments available on UK DERIVE.</p></article>
+  <article class="highlight"><h3>Practice first</h3><p>Use demo accounts to learn before considering live trading.</p></article>
+  <article class="highlight"><h3>Manage your account</h3><p>Keep track of your account and verification status.</p></article>
+ </section>
+</main>
+
+<nav class="bottom">
+ <a class="active" href="dashboard.html">⌂<br>Home</a>
+ <a href="#products">▥<br>Products</a>
+ <a href="#products">⇄<br>Exchange</a>
+ <a href="#products">▤<br>Options</a>
+ <a href="#products">▣<br>Portfolio</a>
+</nav>
+
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://wtxtihogsytstelqseog.supabase.co','sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm');
+const {data,error}=await supabase.auth.getUser();
+if(error||!data.user){
+ window.location.replace('login.html');
+}else{
+ const user=data.user;
+ if(!user.email_confirmed_at||!user.phone_confirmed_at){
+  document.body.innerHTML='<main style="max-width:500px;margin:15vh auto;padding:25px;font-family:Arial;text-align:center"><h2>Verification required</h2><p>Please complete email and phone verification before accessing your dashboard.</p><a href="register.html" style="color:#e53945">Return to registration</a><br><br><a href="login.html">Log in</a></main>';
+ }else{
+  document.getElementById('userEmail').textContent=user.email||'My account';
+  document.getElementById('dashboard').hidden=false;
+ }
+}
+document.getElementById('logoutBtn').addEventListener('click',async()=>{
+ await supabase.auth.signOut();
+ window.location.replace('login.html');
+});
+document.querySelectorAll('[data-product]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
+  button.classList.add('selected');
+  document.getElementById('selection').textContent='Selected: '+button.dataset.product+'. Trading features for this section will be connected next.';
+ });
+});
+</script>
+</body>
+</html>
