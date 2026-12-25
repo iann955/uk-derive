@@ -183,23 +183,25 @@ button,input,select{font:inherit}
     </div>
   </section>
 
-  <!-- STEP 3: PHONE -->
+  <!-- STEP 3: PHONE NUMBER CHECK -->
   <section class="step" id="step3">
-    <div class="step-kicker">03 / PHONE VERIFICATION</div>
-    <h2>Verify your phone</h2>
-    <p class="step-intro">Your email is confirmed. Now verify the phone number linked to your account.</p>
+    <div class="step-kicker">03 / PHONE NUMBER CHECK</div>
+    <h2>Check your phone number</h2>
+    <p class="step-intro">Your email is confirmed. We will check the format of your saved phone number before continuing.</p>
     <div class="info-panel">
-      <div class="info-title"><span class="dot"></span> SMS verification</div>
-      <p>A six-digit verification code will be sent to <span class="email-address" id="phoneDisplay">your phone number</span>. SMS delivery depends on the phone provider configured in Supabase.</p>
+      <div class="info-title"><span class="dot"></span> PHONE NUMBER</div>
+      <p id="phoneDisplay">Your saved phone number</p>
+      <p>Number format will be checked. This does not verify ownership of the phone number.</p>
     </div>
     <div id="phoneStatus" class="status"></div>
-    <button class="btn btn-primary" id="sendPhoneBtn" type="button">SEND SMS CODE</button>
-    <div class="field" style="margin-top:19px">
-      <label for="phoneOtp">Six-digit SMS code</label>
-      <div class="control"><input class="code-input" id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+    <div id="phoneScan" style="display:none;margin:22px 0;padding:18px;border:1px solid #ddd;border-radius:10px">
+      <p id="phoneScanText" style="margin:0 0 12px">Checking phone number format...</p>
+      <div style="height:8px;background:#e8e8e8;border-radius:8px;overflow:hidden">
+        <div id="phoneScanBar" style="height:100%;width:0;background:#e53945;transition:width 4s linear"></div>
+      </div>
     </div>
     <div class="actions">
-      <button class="btn btn-secondary" id="verifyPhoneBtn" type="button">VERIFY PHONE&nbsp; →</button>
+      <button class="btn btn-primary" id="continuePhoneBtn" type="button">CONTINUE →</button>
       <button class="btn btn-quiet" id="backToEmailBtn" type="button">← Back to email confirmation</button>
     </div>
   </section>
@@ -208,10 +210,10 @@ button,input,select{font:inherit}
   <section class="step" id="step4">
     <div class="step-kicker">04 / IDENTITY CHECK</div>
     <h2>Identity verification</h2>
-    <p class="step-intro">Your email and phone verification steps are complete. Identity document submission is shown here as a preparation step.</p>
+    <p class="step-intro">Your email is verified. Your phone number format was checked, but phone ownership is not verified. Identity document submission is shown here as a preparation step.</p>
     <div class="info-panel">
-      <div class="info-title"><span class="dot"></span> Contact details verified</div>
-      <p id="verifiedSummary">Email and phone verification completed.</p>
+      <div class="info-title"><span class="dot"></span> Contact details</div>
+      <p id="verifiedSummary">Email verified. Phone number format checked; ownership not verified.</p>
     </div>
     <div class="field">
       <label for="documentType">Document type</label>
@@ -246,11 +248,11 @@ button,input,select{font:inherit}
   <!-- STEP 5: COMPLETION -->
   <section class="step" id="step5">
     <div class="step-kicker">REGISTRATION STATUS</div>
-    <h2>Contact verification complete</h2>
-    <p class="step-intro">Your UK DERIVE login has been created and your email and phone have been verified.</p>
+    <h2>Registration details complete</h2>
+    <p class="step-intro">Your UK DERIVE account has been created. Your email is verified; your phone number ownership is not verified.</p>
     <div class="info-panel">
       <div class="info-title"><span class="dot"></span> Account status</div>
-      <p>Email: <strong style="color:var(--green)">Verified</strong><br>Phone: <strong style="color:var(--green)">Verified</strong><br>Identity review: <strong style="color:var(--gold2)">Pending secure KYC setup</strong></p>
+      <p>Email: <strong style="color:var(--green)">Verified</strong><br>Phone: <strong style="color:var(--gold2)">Not verified</strong><br>Identity review: <strong style="color:var(--gold2)">Pending secure KYC setup</strong></p>
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="login.html" style="display:grid;place-items:center;text-decoration:none">LOG IN TO UK DERIVE</a>
@@ -293,7 +295,7 @@ function setStep(step) {
     1:['Create your account','A few simple steps to set up your trading account.'],
     2:['Verify your email','Confirm your email address before moving on to phone verification.'],
     3:['Verify your phone','Your email is confirmed. Complete phone verification next.'],
-    4:['Identity verification','Your contact details are verified. Identity review is a separate step.'],
+    4:['Identity verification','Your email is verified. Phone ownership is not verified. Identity review is a separate step.'],
     5:['Registration status','Your email and phone verification are complete.']
   };
   $('pageTitle').textContent=titles[step][0];
@@ -404,45 +406,43 @@ $('resendEmailBtn').addEventListener('click',async()=>{
   }
 });
 
-$('sendPhoneBtn').addEventListener('click',async()=>{
-  if(!emailVerified) return showStatus('phoneStatus','Confirm your email before requesting phone verification.','error');
-  const button=$('sendPhoneBtn');button.disabled=true;button.textContent='REQUESTING CODE...';
-  try {
-    const {data,error}=await supabase.auth.updateUser({phone:currentPhone});
-    if(error) throw error;
-    phoneOtpRequested=true;
-    showStatus('phoneStatus','Phone verification was requested. If your Supabase phone provider is configured, enter the SMS code sent to '+currentPhone+'.','success');
-  } catch(error) {
-    showStatus('phoneStatus',error.message||'Could not request phone verification. Check your Supabase phone provider settings.','error');
-  } finally {
-    button.disabled=false;button.textContent='SEND SMS CODE';
-  }
-});
+$('continuePhoneBtn').addEventListener('click',async()=>{
+  if(!emailVerified) return showStatus('phoneStatus','Confirm your email before continuing.','error');
 
-$('verifyPhoneBtn').addEventListener('click',async()=>{
-  if(!emailVerified) return showStatus('phoneStatus','Confirm your email first.','error');
-  if(!phoneOtpRequested) return showStatus('phoneStatus','Request an SMS code first.','error');
-  const token=$('phoneOtp').value.trim();
-  if(!/^\d{6}$/.test(token)) return showStatus('phoneStatus','Enter the six-digit SMS code.','error');
-  const button=$('verifyPhoneBtn');button.disabled=true;button.textContent='VERIFYING...';
-  try {
-    const {data,error}=await supabase.auth.verifyOtp({phone:currentPhone,token,type:'phone_change'});
-    if(error) throw error;
-    phoneVerified=true;
-    currentPhone=data.user?.phone||currentPhone;
-    $('verifiedSummary').textContent='Email verified: '+(currentEmail||'confirmed')+'. Phone verified: '+currentPhone+'.';
-    showStatus('phoneStatus','Phone successfully verified.','success');
-    setStep(4);
-  } catch(error) {
-    showStatus('phoneStatus',error.message||'Phone verification failed.','error');
-  } finally {
-    button.disabled=false;button.textContent='VERIFY PHONE →';
-  }
+  const phone=normalisePhone(currentPhone || $('phone').value);
+  const validPhone=phone.startsWith('+254')
+    ? /^\\+254[17]\\d{8}$/.test(phone)
+    : /^\\+[1-9]\\d{7,14}$/.test(phone);
+
+  if(!validPhone) return showStatus('phoneStatus','Please return to account details and enter a valid phone number.','error');
+
+  currentPhone=phone;
+  $('phoneDisplay').textContent=phone;
+  const button=$('continuePhoneBtn');
+  button.disabled=true;
+  button.textContent='SCANNING...';
+  $('phoneStatus').textContent='';
+  $('phoneScan').style.display='block';
+  $('phoneScanText').textContent='Checking phone number format...';
+  $('phoneScanBar').style.width='0%';
+
+  requestAnimationFrame(()=>{
+    $('phoneScanBar').style.width='100%';
+  });
+
+  await new Promise(resolve=>setTimeout(resolve,4000));
+
+  $('phoneScanText').textContent='Format check complete. Phone ownership is not verified.';
+  showStatus('phoneStatus','Phone number format accepted. Ownership remains not verified.','success');
+  $('verifiedSummary').textContent='Email: verified. Phone: format checked, ownership not verified ('+currentPhone+').';
+  button.disabled=false;
+  button.textContent='CONTINUE →';
+  setStep(4);
 });
 
 $('finishBtn').addEventListener('click',()=>{
-  if(!emailVerified||!phoneVerified) {
-    return showStatus('kycStatus','Complete email and phone verification first.','error');
+  if(!emailVerified) {
+    return showStatus('kycStatus','Confirm your email before finishing registration.','error');
   }
   const documentType=$('documentType').value;
   const identityFile=$('identityFile').files[0];
@@ -451,7 +451,7 @@ $('finishBtn').addEventListener('click',()=>{
     return showStatus('kycStatus','If you choose to prepare files, select a document type, identity document and selfie.','error');
   }
   showStatus('kycStatus',
-    'Your account contact verification is complete. Identity verification remains pending because secure document upload and review are not connected. No files have been uploaded.',
+    'Your email is verified. Phone ownership is not verified. Identity verification remains pending because secure document upload and review are not connected. No files have been uploaded.',
     'info');
   setStep(5);
 });

@@ -67,12 +67,12 @@ a{text-decoration:none;color:inherit}
   <div><h1>Welcome to UK DERIVE</h1><p>Your trading account overview</p></div>
   <div class="statuses">
    <div class="status">Email: <b>Verified</b></div>
-   <div class="status">Phone: <b>Verified</b></div>
+   <div class="status">Phone: <b>Not verified</b></div>
    <div class="status pending">Identity: <b>Pending review</b></div>
   </div>
  </section>
 
- <div class="notice">Your contact details are verified. Identity review is pending. Secure identity-document submission and review will be introduced separately.</div>
+ <div class="notice">Your email is verified. Phone number format was checked, but ownership is not verified. Identity review is pending. Secure identity-document submission and review will be introduced separately.</div>
 
  <div class="section-title"><h2 class="heading">Your accounts</h2><span>Demo environment</span></div>
  <section class="accounts">
@@ -115,8 +115,8 @@ if(error||!data.user){
  window.location.replace('login.html');
 }else{
  const user=data.user;
- if(!user.email_confirmed_at||!user.phone_confirmed_at){
-  document.body.innerHTML='<main style="max-width:500px;margin:15vh auto;padding:25px;font-family:Arial;text-align:center"><h2>Verification required</h2><p>Please complete email and phone verification before accessing your dashboard.</p><a href="register.html" style="color:#e53945">Return to registration</a><br><br><a href="login.html">Log in</a></main>';
+ if(!user.email_confirmed_at){
+  document.body.innerHTML='<main style="max-width:500px;margin:15vh auto;padding:25px;font-family:Arial;text-align:center"><h2>Verification required</h2><p>Please confirm your email before accessing your dashboard.</p><a href="register.html" style="color:#e53945">Return to registration</a><br><br><a href="login.html">Log in</a></main>';
  }else{
   document.getElementById('userEmail').textContent=user.email||'My account';
   document.getElementById('dashboard').hidden=false;
