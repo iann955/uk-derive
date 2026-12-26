@@ -54,40 +54,211 @@ a{text-decoration:none;color:inherit}
  .bottom a.active{color:var(--red);font-weight:bold}
 }
 @media(min-width:1000px){.wrap{padding-top:35px}.welcome{padding:32px}.product{min-height:160px}}
+
+/* UK DERIVE WHITE + GREEN DASHBOARD */
+:root{--red:#00a85a;--navy:#ffffff;--muted:#718096;--line:#e6ebef}
+body{background:#f6f8f7;color:#172033}
+.top{background:#fff;border-color:#e7ece9}
+.brand-area{display:flex;align-items:center;gap:12px}
+.logo{color:#172033}
+.logo span{color:#e53945}
+.demo-label{font-size:10px;font-weight:800;letter-spacing:.7px;color:#008c4c;background:#e8f8ef;border:1px solid #c9ecd7;padding:7px 9px;border-radius:20px}
+.top-right{gap:12px}
+.icon-btn{width:38px;height:38px;border:1px solid #e4eae6;border-radius:50%;background:#fff;color:#172033;font-size:20px;cursor:pointer}
+.icon-btn:hover{background:#eaf8f0;border-color:#00a85a}
+.logout{color:#172033}
+.welcome{background:linear-gradient(110deg,#fff8e8,#f8edcf);color:#253128;border:1px solid #efdfb9;position:relative;overflow:hidden}
+.welcome p{color:#657064}
+.status{background:#fff;border:1px solid #e6ebef;color:#45534a}
+.status b{color:#008e4c}
+.status.pending{background:#fff8e8;border-color:#efdfb9;color:#765b23}
+.status.pending b{color:#a87513}
+.notice{background:#fff8e8;border-color:#efdfb9;color:#765b23}
+.account{box-shadow:0 4px 16px #17203308}
+.account-switch{display:flex;gap:8px;background:#e9eeeb;padding:5px;border-radius:12px;width:max-content;margin:8px 0 15px}
+.account-tab{border:0;background:transparent;padding:10px 17px;border-radius:9px;font-weight:700;color:#65736a;cursor:pointer}
+.account-tab.active{background:#fff;color:#008c4c;box-shadow:0 2px 8px #17203312}
+.product{border-color:#e5ebe7;box-shadow:0 4px 14px #17203308;min-height:190px}
+.product:hover,.product:focus{border-color:#00a85a;box-shadow:0 5px 20px #008c4c16}
+.product.selected{border:2px solid #00a85a;background:#f2fbf5}
+.product-art{height:91px;margin:-3px 0 12px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.product-art svg{width:100%;height:90px}
+.art-options,.art-charts{background:#effaf3}
+.art-cfds,.art-portfolio{background:#f0f7f3}
+.art-exchange{background:#fff8e9}
+.art-demo{background:#fff7e5}
+.notification-panel{position:fixed;right:22px;top:65px;width:260px;background:white;border:1px solid #e5ebe7;border-radius:12px;padding:16px;box-shadow:0 10px 35px #17203320;z-index:20}
+.notification-panel p{font-size:13px;color:#718096;margin-bottom:0}
+.bottom{background:#fff;border-color:#e5ebe7}
+.bottom a.active{color:#009b53}
+.selection{color:#718096}
+@media(max-width:700px){
+ .top-right{gap:7px}
+ .top-right span{display:none}
+ .icon-btn{width:34px;height:34px}
+ .brand-area{gap:7px}
+ .logo{font-size:19px}
+ .demo-label{font-size:8px;padding:6px}
+ .product{min-height:175px;padding:12px}
+ .product-art{height:82px}
+ .product-art svg{height:80px}
+ .notification-panel{right:10px;top:58px}
+}
+\n
+.video-banner{
+ position:relative;width:100%;height:230px;margin:0 0 28px;
+ overflow:hidden;border-radius:15px;background:#101820;
+ box-shadow:0 8px 25px #14251b18;
+}
+.video-banner video{
+ width:100%;height:100%;display:block;object-fit:cover;
+}
+.video-banner:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,#07130dcc,transparent 85%);
+ pointer-events:none;
+}
+.video-caption{
+ position:absolute;z-index:2;left:22px;bottom:22px;
+ display:flex;flex-direction:column;gap:7px;color:white;
+ text-shadow:0 2px 8px #0008;
+}
+.video-caption span{font-size:11px;letter-spacing:3px;color:#e8c879;font-weight:700}
+.video-caption strong{font-size:22px;letter-spacing:1px}
+.video-indicator{
+ position:absolute;z-index:3;right:17px;bottom:17px;
+ color:#e8c879;background:#101820b8;padding:7px 11px;
+ border-radius:20px;font-size:12px
+}
+@media(max-width:600px){
+ .video-banner{height:260px;margin-bottom:22px;position:relative;isolation:isolate;overflow:hidden}
+ .video-caption{left:15px;bottom:17px}
+ .video-caption strong{font-size:17px}
+}
+\n
+.mini-welcome{
+ background:#fff;border:1px solid #edf0f3;border-left:4px solid #e53945;
+ border-radius:12px;padding:19px 20px;margin-bottom:16px;
+}
+.mini-welcome span{color:#e53945;font-size:11px;font-weight:800;letter-spacing:1.2px}
+.mini-welcome h2{color:#172033;font-size:25px;margin:7px 0 5px}
+.mini-welcome p{color:#647084;font-size:13px;line-height:1.5;margin:0}
+@media(max-width:600px){
+ .mini-welcome{padding:18px;margin-bottom:14px}
+ .mini-welcome h2{font-size:24px}
+}
+\n/* video-full-width-mobile */
+
+@media(max-width:600px){
+ .video-banner{
+  width:100vw;
+  max-width:100vw;
+  margin-left:calc(50% - 50vw);
+  margin-right:0;
+  border-radius:0;
+  height:260px;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+ }
+ .video-banner video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+ }
+}
+
+
+@media(max-width:600px){
+ .video-banner{
+  position:relative!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  height:260px!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  isolation:isolate;
+ }
+}
+
 </style>
 </head>
 <body>
 <header class="top">
- <a class="logo" href="index.html"><span>UK</span> DERIVE</a>
- <div class="top-right"><span id="userEmail">Account</span><button class="logout" id="logoutBtn">Log Out</button></div>
+ <div class="brand-area">
+  <a class="logo" href="index.html"><span>UK</span> DERIVE</a>
+  <span class="demo-label">DEMO ACCOUNT</span>
+ </div>
+ <div class="top-right">
+  <button class="icon-btn" id="notificationBtn" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
+  <button class="icon-btn" id="profileBtn" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  <span id="userEmail">Account</span>
+  <button class="logout" id="logoutBtn">Log Out</button>
+ </div>
 </header>
+<div class="notification-panel" id="notificationPanel" hidden>
+ <strong>Account notifications</strong>
+ <p>✓ Email: Verified successfully.</p>
+ <p>! Phone: Number format checked; ownership not verified.</p>
+ <p>◷ Identity: Pending admin review.</p>
+</div>
 
 <main class="wrap" id="dashboard" hidden>
- <section class="welcome">
-  <div><h1>Welcome to UK DERIVE</h1><p>Your trading account overview</p></div>
-  <div class="statuses">
-   <div class="status">Email: <b>Verified</b></div>
-   <div class="status">Phone: <b>Not verified</b></div>
-   <div class="status pending">Identity: <b>Pending review</b></div>
-  </div>
+ <section class="mini-welcome">
+  <span>WELCOME TO UK DERIVE</span>
+  <h2>Trade smarter.</h2>
+  <p>Explore markets, discover opportunities and practise your trading strategies.</p>
  </section>
 
- <div class="notice">Your email is verified. Phone number format was checked, but ownership is not verified. Identity review is pending. Secure identity-document submission and review will be introduced separately.</div>
+ <section class="video-banner" aria-label="UK DERIVE promotional videos">
+  <video id="promoVideo" autoplay muted playsinline preload="auto"></video>
+  <div class="video-caption">
+   <span>UK DERIVE</span>
+   <strong id="promoTitle">TRADING MARKETS</strong>
+  </div>
+  <div class="video-indicator">● <span id="videoNumber">1 / 3</span></div>
+ </section>
 
  <div class="section-title"><h2 class="heading">Your accounts</h2><span>Demo environment</span></div>
+ <section class="account-switch">
+  <button class="account-tab active" id="demoTab">Demo account</button>
+  <button class="account-tab" id="realTab">Real account</button>
+ </section>
  <section class="accounts">
   <article class="account"><h3>Options account</h3><p>Practice options trading</p><strong>$0.00</strong><small>Demo balance</small></article>
   <article class="account"><h3>CFD account</h3><p>Practice CFD trading</p><strong>$0.00</strong><small>Demo balance</small></article>
  </section>
 
  <div class="section-title"><h2 class="heading">Explore UK DERIVE</h2><span>Choose a product</span></div>
- <section class="products">
-  <button class="product" data-product="Options"><div class="symbol">📊</div><h3>Options</h3><p>Explore options trading</p></button>
-  <button class="product" data-product="CFDs"><div class="symbol">📈</div><h3>CFDs</h3><p>Explore CFD markets</p></button>
-  <button class="product" data-product="Exchange"><div class="symbol">⇄</div><h3>Exchange</h3><p>Explore currency exchange</p></button>
-  <button class="product" data-product="TradingView"><div class="symbol">🕯️</div><h3>TradingView</h3><p>View market charts</p></button>
-  <button class="product" data-product="Portfolio"><div class="symbol">💼</div><h3>Portfolio</h3><p>View your account overview</p></button>
-  <button class="product" data-product="Demo account"><div class="symbol">＋</div><h3>Demo account</h3><p>Practice in a demo environment</p></button>
+ <section class="products" id="products">
+  <button class="product" data-product="Options">
+   <div class="product-art art-options"><svg viewBox="0 0 180 90"><rect x="12" y="48" width="22" height="30" rx="4" fill="#b9efd0"/><rect x="47" y="29" width="22" height="49" rx="4" fill="#64d99a"/><rect x="82" y="12" width="22" height="66" rx="4" fill="#00a85a"/><path d="M15 35 L55 19 L91 28 L145 8" fill="none" stroke="#087b49" stroke-width="4" stroke-linecap="round"/><path d="M134 8h11v11" fill="none" stroke="#087b49" stroke-width="4"/></svg></div>
+   <h3>Options</h3><p>Explore options trading</p>
+  </button>
+  <button class="product" data-product="CFDs">
+   <div class="product-art art-cfds"><svg viewBox="0 0 180 90"><path d="M10 68 L42 51 L67 58 L94 30 L119 40 L157 12" fill="none" stroke="#00a85a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 12h14v14" fill="none" stroke="#00a85a" stroke-width="4"/><path d="M10 78H165" stroke="#dce8e0" stroke-width="2"/></svg></div>
+   <h3>CFDs</h3><p>Explore CFD markets</p>
+  </button>
+  <button class="product" data-product="Exchange">
+   <div class="product-art art-exchange"><svg viewBox="0 0 180 90"><path d="M24 30h112l-16-15m16 15-16 15" fill="none" stroke="#00a85a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 62H44l16-15M44 62l16 15" fill="none" stroke="#d6a83e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <h3>Exchange</h3><p>Explore currency exchange</p>
+  </button>
+  <button class="product" data-product="TradingView">
+   <div class="product-art art-charts"><svg viewBox="0 0 180 90"><path d="M10 75H170" stroke="#dce8e0" stroke-width="2"/><g stroke-width="4" stroke-linecap="round"><path d="M32 22v49" stroke="#00a85a"/><rect x="24" y="35" width="16" height="23" rx="2" fill="#00a85a"/><path d="M72 12v57" stroke="#d6a83e"/><rect x="64" y="25" width="16" height="30" rx="2" fill="#d6a83e"/><path d="M112 18v54" stroke="#00a85a"/><rect x="104" y="31" width="16" height="25" rx="2" fill="#00a85a"/><path d="M150 8v61" stroke="#00a85a"/><rect x="142" y="19" width="16" height="32" rx="2" fill="#00a85a"/></g></svg></div>
+   <h3>TradingView</h3><p>View market charts</p>
+  </button>
+  <button class="product" data-product="Portfolio">
+   <div class="product-art art-portfolio"><svg viewBox="0 0 180 90"><rect x="26" y="24" width="128" height="55" rx="10" fill="#e5f7ed" stroke="#00a85a" stroke-width="3"/><path d="M65 24V15h50v9" fill="none" stroke="#087b49" stroke-width="4"/><rect x="112" y="39" width="42" height="22" rx="5" fill="#00a85a"/><circle cx="125" cy="50" r="3" fill="white"/></svg></div>
+   <h3>Portfolio</h3><p>View your account overview</p>
+  </button>
+  <button class="product" data-product="Demo account">
+   <div class="product-art art-demo"><svg viewBox="0 0 180 90"><circle cx="90" cy="45" r="34" fill="#fff1cf"/><path d="M90 14c18 15 25 36 0 60-25-24-18-45 0-60Z" fill="#d6a83e"/><path d="M77 62l-12 16 19-7m19-9 12 16-19-7" fill="#00a85a"/><circle cx="90" cy="40" r="8" fill="white"/><path d="M84 77l6 9 6-9" fill="#eaa83b"/></svg></div>
+   <h3>Demo account</h3><p>Practice in a demo environment</p>
+  </button>
  </section>
  <p class="selection" id="selection">Choose a product to continue. No product has been selected.</p>
 
@@ -126,6 +297,55 @@ document.getElementById('logoutBtn').addEventListener('click',async()=>{
  await supabase.auth.signOut();
  window.location.replace('login.html');
 });
+
+// Play the three local promotional videos one after another.
+const promoVideo=document.getElementById('promoVideo');
+const promoTitle=document.getElementById('promoTitle');
+const videoNumber=document.getElementById('videoNumber');
+const promoClips=[
+ {src:'videos/trading.mp4',title:'TRADING MARKETS'},
+ {src:'videos/mobile-finance.mp4',title:'MOBILE FINANCE'},
+ {src:'videos/card-payment.mp4',title:'CARD PAYMENTS'}
+];
+let promoIndex=0;
+function playPromo(index){
+ promoIndex=index;
+ promoTitle.textContent=promoClips[index].title;
+ videoNumber.textContent=(index+1)+' / '+promoClips.length;
+ promoVideo.src=promoClips[index].src;
+ promoVideo.load();
+ const playback=promoVideo.play();
+ if(playback) playback.catch(()=>{});
+}
+promoVideo.addEventListener('ended',()=>{
+ playPromo((promoIndex+1)%promoClips.length);
+});
+playPromo(0);
+
+const notificationBtn=document.getElementById('notificationBtn');
+const notificationPanel=document.getElementById('notificationPanel');
+notificationBtn.addEventListener('click',()=>{
+ notificationPanel.hidden=!notificationPanel.hidden;
+});
+document.addEventListener('click',event=>{
+ if(!notificationPanel.contains(event.target)&&!notificationBtn.contains(event.target)){
+  notificationPanel.hidden=true;
+ }
+});
+document.getElementById('profileBtn').addEventListener('click',()=>{
+ const email=document.getElementById('userEmail');
+ email.style.display=email.style.display==='none'?'':'inline';
+});
+document.getElementById('demoTab').addEventListener('click',()=>{
+ document.getElementById('demoTab').classList.add('active');
+ document.getElementById('realTab').classList.remove('active');
+ document.querySelector('.demo-label').textContent='DEMO ACCOUNT';
+ document.querySelector('.account-switch').nextElementSibling.scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('realTab').addEventListener('click',()=>{
+ alert('Real account is not connected yet. Your demo account remains active.');
+});
+
 document.querySelectorAll('[data-product]').forEach(button=>{
  button.addEventListener('click',()=>{
   document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
