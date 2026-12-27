@@ -819,6 +819,40 @@ $('aiStart').onclick=()=>{
 $('aiPause').onclick=()=>{aiPaused=true;aiStatus();aiLog('AI paused. Existing trades will settle normally.')};
 $('aiStop').onclick=()=>{aiRunning=false;aiPaused=false;aiStatus();aiLog('AI stopped. Existing trades will settle normally.')};
 
+// UK DERIVE TRADE RESULT SOUNDS
+let tradeAudioContext=null;
+
+function unlockTradeAudio(){
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ if(!tradeAudioContext)tradeAudioContext=new Audio();
+ if(tradeAudioContext.state==='suspended')tradeAudioContext.resume();
+}
+
+document.addEventListener('pointerdown',unlockTradeAudio,{once:true});
+
+function playTradeSound(won){
+ if(!tradeAudioContext)return;
+ if(tradeAudioContext.state==='suspended'){
+  tradeAudioContext.resume().then(()=>playTradeSound(won));
+  return;
+ }
+ const ctx=tradeAudioContext;
+ const oscillator=ctx.createOscillator();
+ const gain=ctx.createGain();
+ const now=ctx.currentTime;
+ oscillator.type='sine';
+ oscillator.frequency.setValueAtTime(won?660:280,now);
+ oscillator.frequency.exponentialRampToValueAtTime(won?880:190,now+0.22);
+ gain.gain.setValueAtTime(0.0001,now);
+ gain.gain.exponentialRampToValueAtTime(0.12,now+0.025);
+ gain.gain.exponentialRampToValueAtTime(0.0001,now+0.32);
+ oscillator.connect(gain);
+ gain.connect(ctx.destination);
+ oscillator.start(now);
+ oscillator.stop(now+0.34);
+}
+
 function settleTrades(){
  const now=Date.now();
  const finished=state.open.filter(t=>
@@ -850,6 +884,7 @@ function settleTrades(){
   if(won){state.balance+=t.stake+profit;state.won++}else state.lost++;
   state.net+=profit;
   state.history.unshift({...t,result:won?'Won':'Lost',profit});
+  playTradeSound(won);
  }
  save();
 }
