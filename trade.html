@@ -288,6 +288,35 @@ main>section.panel:has(#history) h2{
  #openPositions td,#history td{padding:13px 9px}
 }
 
+
+/* OVER UNDER DIGIT SELECTOR */
+.digit-selector{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:9px;
+ margin-top:10px;
+}
+.digit-choice{
+ min-height:52px;
+ border:1px solid #29415e;
+ border-radius:10px;
+ background:#101f35;
+ color:#dceaff;
+ font-size:20px;
+ font-weight:700;
+ cursor:pointer;
+}
+.digit-choice.active{
+ background:#063d36;
+ border:2px solid #00e59b;
+ color:#00e59b;
+ box-shadow:0 0 12px #00e59b30;
+}
+@media(max-width:480px){
+ .digit-selector{gap:7px}
+ .digit-choice{min-height:46px;font-size:18px}
+}
+
 </style>
 </head>
 <body>
@@ -442,18 +471,13 @@ main>section.panel:has(#history) h2{
    </div>
    <div id="overUnderControls" style="display:none">
     <div class="field">
-     <label for="barrier">Last digit barrier</label>
-     <select id="barrier">
-      <option value="0">0</option>
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
-      <option value="4">4</option>
-      <option value="5">5</option>
-      <option value="6">6</option>
-      <option value="7">7</option>
-      <option value="8">8</option>
-      <option value="9">9</option>\n     </select>
+     <label>SELECT LAST DIGIT</label>
+     <div class="digit-selector">
+      <button type="button" class="digit-choice active" data-digit="0" aria-pressed="true">0</button><button type="button" class="digit-choice" data-digit="1" aria-pressed="false">1</button><button type="button" class="digit-choice" data-digit="2" aria-pressed="false">2</button><button type="button" class="digit-choice" data-digit="3" aria-pressed="false">3</button><button type="button" class="digit-choice" data-digit="4" aria-pressed="false">4</button><button type="button" class="digit-choice" data-digit="5" aria-pressed="false">5</button><button type="button" class="digit-choice" data-digit="6" aria-pressed="false">6</button><button type="button" class="digit-choice" data-digit="7" aria-pressed="false">7</button><button type="button" class="digit-choice" data-digit="8" aria-pressed="false">8</button><button type="button" class="digit-choice" data-digit="9" aria-pressed="false">9</button>
+     </div>
+     <select id="barrier" style="display:none">
+      <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+     </select>
     </div>
     <div class="trade-buttons">
      <button class="trade-btn up" id="overBtn">▲ OVER</button>
@@ -774,6 +798,17 @@ function placeTrade(direction){
 }
 $('upBtn').onclick=()=>placeTrade('UP');
 $('downBtn').onclick=()=>placeTrade('DOWN');
+document.querySelectorAll('.digit-choice').forEach(button=>{
+ button.onclick=()=>{
+  const digit=button.dataset.digit;
+  $('barrier').value=digit;
+  document.querySelectorAll('.digit-choice').forEach(item=>{
+   const active=item===button;
+   item.classList.toggle('active',active);
+   item.setAttribute('aria-pressed',String(active));
+  });
+ };
+});
 $('overBtn').onclick=()=>placeTrade('OVER');
 $('underBtn').onclick=()=>placeTrade('UNDER');
 $('aiStart').onclick=()=>{
