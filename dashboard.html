@@ -109,6 +109,7 @@ body{background:#f6f8f7;color:#172033}
 .product.selected{border:2px solid #00a85a;background:#f2fbf5}
 .product-art{height:91px;margin:-3px 0 12px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .product-art svg{width:100%;height:90px}
+.product-art img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
 .art-options,.art-charts{background:#effaf3}
 .art-cfds,.art-portfolio{background:#f0f7f3}
 .art-exchange{background:#fff8e9}
@@ -298,31 +299,31 @@ body{background:#f6f8f7;color:#172033}
  <div class="section-title"><h2 class="heading">Explore UK DERIVE</h2><span>Choose a product</span></div>
  <section class="products" id="products">
   <a class="product" href="trade.html" style="display:block;text-decoration:none;color:inherit">
-   <div class="product-art art-charts"><svg viewBox="0 0 180 90"><path d="M10 75H170" stroke="#dce8e0" stroke-width="2"/><path d="M25 60L60 42L92 52L135 18L158 27" fill="none" stroke="#e53945" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="product-art"><img src="images/explore-trade.jpg" alt="" loading="lazy"></div>
    <h3>Trade</h3><p>Open the UK DERIVE demo trading terminal</p>
   </a>
   <button class="product" data-product="Options">
-   <div class="product-art art-options"><svg viewBox="0 0 180 90"><rect x="12" y="48" width="22" height="30" rx="4" fill="#b9efd0"/><rect x="47" y="29" width="22" height="49" rx="4" fill="#64d99a"/><rect x="82" y="12" width="22" height="66" rx="4" fill="#00a85a"/><path d="M15 35 L55 19 L91 28 L145 8" fill="none" stroke="#087b49" stroke-width="4" stroke-linecap="round"/><path d="M134 8h11v11" fill="none" stroke="#087b49" stroke-width="4"/></svg></div>
+   <div class="product-art"><img src="images/explore-options.jpg" alt="" loading="lazy"></div>
    <h3>Options</h3><p>Explore options trading</p>
   </button>
   <button class="product" data-product="CFDs">
-   <div class="product-art art-cfds"><svg viewBox="0 0 180 90"><path d="M10 68 L42 51 L67 58 L94 30 L119 40 L157 12" fill="none" stroke="#00a85a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 12h14v14" fill="none" stroke="#00a85a" stroke-width="4"/><path d="M10 78H165" stroke="#dce8e0" stroke-width="2"/></svg></div>
+   <div class="product-art"><img src="images/explore-cfds.jpg" alt="" loading="lazy"></div>
    <h3>CFDs</h3><p>Explore CFD markets</p>
   </button>
   <button class="product" data-product="Exchange">
-   <div class="product-art art-exchange"><svg viewBox="0 0 180 90"><path d="M24 30h112l-16-15m16 15-16 15" fill="none" stroke="#00a85a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 62H44l16-15M44 62l16 15" fill="none" stroke="#d6a83e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="product-art"><img src="images/explore-exchange.jpg" alt="" loading="lazy"></div>
    <h3>Exchange</h3><p>Explore currency exchange</p>
   </button>
   <button class="product" data-product="TradingView">
-   <div class="product-art art-charts"><svg viewBox="0 0 180 90"><path d="M10 75H170" stroke="#dce8e0" stroke-width="2"/><g stroke-width="4" stroke-linecap="round"><path d="M32 22v49" stroke="#00a85a"/><rect x="24" y="35" width="16" height="23" rx="2" fill="#00a85a"/><path d="M72 12v57" stroke="#d6a83e"/><rect x="64" y="25" width="16" height="30" rx="2" fill="#d6a83e"/><path d="M112 18v54" stroke="#00a85a"/><rect x="104" y="31" width="16" height="25" rx="2" fill="#00a85a"/><path d="M150 8v61" stroke="#00a85a"/><rect x="142" y="19" width="16" height="32" rx="2" fill="#00a85a"/></g></svg></div>
+   <div class="product-art"><img src="images/explore-tradingview.jpg" alt="" loading="lazy"></div>
    <h3>TradingView</h3><p>View market charts</p>
   </button>
   <button class="product" data-product="Portfolio">
-   <div class="product-art art-portfolio"><svg viewBox="0 0 180 90"><rect x="26" y="24" width="128" height="55" rx="10" fill="#e5f7ed" stroke="#00a85a" stroke-width="3"/><path d="M65 24V15h50v9" fill="none" stroke="#087b49" stroke-width="4"/><rect x="112" y="39" width="42" height="22" rx="5" fill="#00a85a"/><circle cx="125" cy="50" r="3" fill="white"/></svg></div>
+   <div class="product-art"><img src="images/explore-portfolio.jpg" alt="" loading="lazy"></div>
    <h3>Portfolio</h3><p>View your account overview</p>
   </button>
   <button class="product" data-product="Demo account">
-   <div class="product-art art-demo"><svg viewBox="0 0 180 90"><circle cx="90" cy="45" r="34" fill="#fff1cf"/><path d="M90 14c18 15 25 36 0 60-25-24-18-45 0-60Z" fill="#d6a83e"/><path d="M77 62l-12 16 19-7m19-9 12 16-19-7" fill="#00a85a"/><circle cx="90" cy="40" r="8" fill="white"/><path d="M84 77l6 9 6-9" fill="#eaa83b"/></svg></div>
+   <div class="product-art"><img src="images/explore-demo.jpg" alt="" loading="lazy"></div>
    <h3>Demo account</h3><p>Practice in a demo environment</p>
   </button>
  </section>
