@@ -152,9 +152,43 @@ th{color:var(--muted);font-weight:700}
      <option value="0.9">90% return</option>
     </select>
    </div>
-   <div class="trade-buttons">
+   <div class="field">
+    <label for="contractType">Contract type</label>
+    <select id="contractType">
+     <option value="RISE_FALL">Rise / Fall</option>
+     <option value="OVER_UNDER">Over / Under</option>
+    </select>
+   </div>
+   <div id="overUnderControls" style="display:none">
+    <div class="field">
+     <label for="barrier">Last digit barrier</label>
+     <select id="barrier">
+      <option value="0">0</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>\n     </select>
+    </div>
+    <div class="trade-buttons">
+     <button class="trade-btn up" id="overBtn">▲ OVER</button>
+     <button class="trade-btn down" id="underBtn">▼ UNDER</button>
+    </div>
+   </div>
+   <div class="trade-buttons" id="riseFallButtons">
     <button class="trade-btn up" id="upBtn">▲ UP</button>
     <button class="trade-btn down" id="downBtn">▼ DOWN</button>
+   </div>
+   <div id="adminOutcomePanel" style="display:none;background:#f4f6fa;border:1px solid #dce2ea;border-radius:9px;padding:12px;margin-top:12px">
+    <div class="label">ADMIN-ONLY DEMO TEST</div>
+    <select id="adminWinRate" style="margin-top:8px">
+     <option value="market">Market-simulated outcomes</option>
+     <option value="70">70% win / 30% loss test</option>
+    </select>
    </div>
    <div class="chart-disclaimer">The payout is an example setting, not a broker quote. A winning trade earns the selected return; a losing trade loses its stake.</div>
   </div>
@@ -212,6 +246,13 @@ if(error||!data.user){
 
 const $=id=>document.getElementById(id);
 const KEY='ukderive_demo_v1_'+data.user.id;
+const IS_ADMIN=(data.user.email||'').toLowerCase()==='iank73877@gmail.com';
+if(IS_ADMIN)$('adminOutcomePanel').style.display='block';
+$('contractType').onchange=()=>{
+ const over=$('contractType').value==='OVER_UNDER';
+ $('overUnderControls').style.display=over?'block':'none';
+ $('riseFallButtons').style.display=over?'none':'grid';
+};
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state||typeof state.balance!=='number'){
@@ -280,12 +321,16 @@ function placeTrade(direction){
  if(!Number.isFinite(stake)||stake<=0){alert('Enter a valid trade amount.');return}
  if(stake>state.balance){alert('Your demo balance is too low for this stake.');return}
  if(state.open.length>=5){alert('Maximum 5 open demo positions.');return}
- const trade={id:Date.now()+Math.random(),market:$('market').value,direction,stake,entry:currentPrice,end:Date.now()+duration*1000,payout:Number($('payout').value)};
+ const contractType=$('contractType').value;
+ const barrier=Number($('barrier').value);
+ const trade={id:Date.now()+Math.random(),market:$('market').value,direction,contractType,barrier,stake,entry:currentPrice,end:Date.now()+duration*1000,payout:Number($('payout').value)};
  state.balance-=stake;
  state.open.push(trade);save();
 }
 $('upBtn').onclick=()=>placeTrade('UP');
 $('downBtn').onclick=()=>placeTrade('DOWN');
+$('overBtn').onclick=()=>placeTrade('OVER');
+$('underBtn').onclick=()=>placeTrade('UNDER');
 
 function settleTrades(){
  const now=Date.now();
@@ -294,7 +339,17 @@ function settleTrades(){
  state.open=state.open.filter(t=>now<t.end);
  for(const t of finished){
   const movement=marketPrices[t.market]-t.entry;
-  const won=(t.direction==='UP'&&movement>0)||(t.direction==='DOWN'&&movement<0);
+  const digitText=formatPrice(marketPrices[t.market]).replace(/\D/g,'');
+  const exitDigit=Number(digitText.slice(-1));
+  let won;
+  if(t.contractType==='OVER_UNDER'){
+   won=t.direction==='OVER'?exitDigit>t.barrier:exitDigit<t.barrier;
+  }else{
+   won=(t.direction==='UP'&&movement>0)||(t.direction==='DOWN'&&movement<0);
+  }
+  if(IS_ADMIN && $('adminWinRate').value==='70'){
+   won=Math.random()<0.70;
+  }
   const profit=won?t.stake*t.payout:-t.stake;
   if(won){state.balance+=t.stake+profit;state.won++}else state.lost++;
   state.net+=profit;
