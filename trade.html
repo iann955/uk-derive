@@ -216,6 +216,78 @@ td{color:#d5e2f2}
  .trade-btn{min-height:52px}
 }
 
+
+/* PREMIUM OPEN POSITIONS AND TRADE HISTORY */
+main>section.panel:has(#openPositions),
+main>section.panel:has(#history){
+ background:linear-gradient(150deg,#102641,#09182b 80%);
+ border:1px solid #254568;
+ border-radius:15px;
+ box-shadow:0 9px 25px rgba(0,0,0,.2);
+ overflow:hidden;
+}
+main>section.panel:has(#openPositions) h2,
+main>section.panel:has(#history) h2{
+ font-size:17px;
+ font-weight:850;
+ padding-bottom:13px;
+ border-bottom:1px solid #29415d;
+}
+#openPositions,#history{
+ width:100%;
+ overflow-x:auto;
+ -webkit-overflow-scrolling:touch;
+}
+#openPositions table,#history table{
+ width:100%;
+ min-width:420px;
+ border-collapse:separate;
+ border-spacing:0;
+ font-size:12px;
+}
+#openPositions th,#history th{
+ background:#132d49;
+ color:#a9c0dc;
+ font-size:10px;
+ font-weight:900;
+ letter-spacing:.65px;
+ text-transform:uppercase;
+ padding:14px 11px;
+ white-space:nowrap;
+}
+#openPositions td,#history td{
+ padding:14px 11px;
+ color:#e1ebf8;
+ border-bottom:1px solid #203b58;
+ white-space:nowrap;
+}
+#openPositions tbody tr:nth-child(even),
+#history tbody tr:nth-child(even){
+ background:rgba(25,55,84,.35);
+}
+#openPositions tbody tr:last-child td,
+#history tbody tr:last-child td{
+ border-bottom:0;
+}
+#openPositions .empty,#history .empty{
+ padding:28px 12px;
+ color:#9bb0ca;
+ background:#0b1c30;
+ border:1px dashed #294968;
+ border-radius:10px;
+}
+#openPositions .positive,#history .positive{
+ color:#00dfa0!important;
+}
+#openPositions .negative,#history .negative{
+ color:#ff6472!important;
+}
+@media(max-width:480px){
+ #openPositions table,#history table{font-size:11px}
+ #openPositions th,#history th{padding:12px 9px}
+ #openPositions td,#history td{padding:13px 9px}
+}
+
 </style>
 </head>
 <body>
