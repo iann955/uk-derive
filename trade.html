@@ -121,6 +121,101 @@ td{color:#d5e2f2}
  color:#a4b6cc!important;
 }
 
+
+/* PREMIUM TRADE CONTROLS AND ACCOUNT SUMMARY */
+.trade-grid>.panel{
+ background:linear-gradient(155deg,#112943 0%,#0a192c 75%);
+ border:1px solid #254568;
+ border-radius:15px;
+ box-shadow:0 10px 28px rgba(0,0,0,.22);
+}
+.trade-grid>.panel h2{
+ font-size:18px;
+ font-weight:850;
+ letter-spacing:.2px;
+ padding-bottom:12px;
+ border-bottom:1px solid #29415d;
+}
+.trade-grid .field{margin:17px 0}
+.trade-grid .field label{
+ color:#b5c8df;
+ font-size:11px;
+ letter-spacing:.8px;
+}
+.trade-grid .field input,
+.trade-grid .field select,
+#adminOutcomePanel select{
+ width:100%;
+ min-height:47px;
+ padding:12px 13px;
+ color:#f2f7ff;
+ background:#07172a;
+ border:1px solid #294766;
+ border-radius:9px;
+ font-size:14px;
+ font-weight:700;
+ outline:none;
+}
+.trade-grid .field input:focus,
+.trade-grid .field select:focus,
+#adminOutcomePanel select:focus{
+ border-color:#268cf0;
+ box-shadow:0 0 0 3px rgba(38,140,240,.14);
+}
+.trade-buttons{gap:12px;margin-top:20px}
+.trade-btn{
+ min-height:54px;
+ border-radius:11px;
+ font-size:14px;
+ letter-spacing:.8px;
+ box-shadow:0 5px 14px rgba(0,0,0,.2);
+}
+.trade-btn.up{
+ background:linear-gradient(135deg,#00dfa0,#009b70);
+}
+.trade-btn.down{
+ background:linear-gradient(135deg,#ff6574,#cf2945);
+}
+#adminOutcomePanel{
+ background:#102b27!important;
+ border:1px solid #176b5a!important;
+ border-radius:10px!important;
+}
+#adminOutcomePanel .label{color:#00dfa0}
+.trade-grid>.panel:nth-child(2){
+ background:linear-gradient(155deg,#102641,#0a192c 78%);
+}
+.trade-grid>.panel:nth-child(2) .stat{
+ background:linear-gradient(145deg,#102b45,#0a1a2d);
+ border:1px solid #294968;
+ border-radius:11px;
+ padding:14px 11px;
+}
+.trade-grid>.panel:nth-child(2) .stat .label{
+ color:#9eb4ce;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:.6px;
+}
+.trade-grid>.panel:nth-child(2) .stat strong{
+ font-size:18px;
+ font-weight:900;
+ color:#f4f8ff;
+}
+.trade-grid>.panel:nth-child(2) .stat-grid:nth-of-type(2) .stat:first-child strong{
+ color:#00dfa0;
+}
+.trade-grid>.panel:nth-child(2) .stat-grid:nth-of-type(2) .stat:last-child strong{
+ color:#55aaff;
+}
+@media(max-width:750px){
+ .trade-grid{gap:12px}
+ .trade-grid>.panel{padding:16px}
+ .trade-grid>.panel:nth-child(2) .stat{padding:12px 8px}
+ .trade-grid>.panel:nth-child(2) .stat strong{font-size:16px}
+ .trade-btn{min-height:52px}
+}
+
 </style>
 </head>
 <body>
