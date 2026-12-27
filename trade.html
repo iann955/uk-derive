@@ -6,61 +6,84 @@
 <meta name="theme-color" content="#101c30">
 <title>Trade | UK DERIVE</title>
 <style>
-:root{--navy:#101c30;--red:#e53945;--green:#00a86b;--bg:#f3f5f8;--muted:#788397;--line:#e5e9ef}
+
+:root{
+ --navy:#080d12;--red:#ff5364;--green:#00e59b;
+ --bg:#080d12;--muted:#82918f;--line:#202d2c;
+ --panel:#101917;--surface:#14201d;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#172033;font-family:Arial,sans-serif}
-header{height:64px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}
-.demo{font-size:11px;background:#26364e;padding:8px 12px;border-radius:20px;color:#fff}
-main{max-width:1250px;margin:auto;padding:22px 16px 90px}
-.notice{background:#fff5df;border:1px solid #f0d99e;color:#76551a;padding:11px 13px;border-radius:9px;font-size:12px;margin-bottom:18px}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:var(--bg);color:#e8f3ef;font-family:Inter,Arial,sans-serif}
+header{
+ height:66px;background:#0c1311;color:white;display:flex;
+ align-items:center;justify-content:space-between;padding:0 5%;
+ position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+.demo{font-size:10px;background:#123329;padding:9px 13px;border-radius:20px;color:var(--green);font-weight:800;letter-spacing:.6px}
+main{max-width:1350px;margin:auto;padding:24px 17px 100px}
+.notice{background:#18241d;border:1px solid #354b3b;color:#b9d6c2;padding:12px 15px;border-radius:10px;font-size:12px;margin-bottom:18px}
 .top-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}
-.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;min-width:0}
-.label{font-size:12px;color:var(--muted);font-weight:700}
-.balance{font-size:30px;font-weight:800;margin:7px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;min-width:0;box-shadow:0 8px 30px #0003}
+.label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.8px}
+.balance{font-size:32px;font-weight:850;margin:9px 0;color:#f3fff9}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 button,input,select{font:inherit}
 button{cursor:pointer}
-.small-btn{background:white;border:1px solid var(--line);padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700}
-input,select{width:100%;border:1px solid #dce2ea;border-radius:8px;padding:12px;background:#fff;color:#172033;outline:none}
-input:focus,select:focus{border-color:var(--red)}
+.small-btn{background:#182521;color:#dcece5;border:1px solid #30443c;padding:10px 13px;border-radius:9px;font-size:12px;font-weight:800}
+.small-btn:hover{border-color:var(--green);color:var(--green)}
+input,select{width:100%;border:1px solid #30413b;border-radius:9px;padding:13px;background:#0b1310;color:#e8f3ef;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 2px #00e59b20}
 .balance-edit{display:none;gap:8px;margin-top:12px}
 .balance-edit.show{display:flex}
 .balance-edit input{max-width:180px}
-.chart-panel{margin-top:15px}
-.market-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.market-row select{max-width:230px}
-.price{font-size:25px;font-weight:800}
-.chart{height:260px;background:#101c30;border-radius:10px;overflow:hidden;position:relative}
+.chart-panel{margin-top:16px}
+.market-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.market-row select{max-width:250px}
+.price{font-size:28px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}
+.chart{height:280px;background:linear-gradient(145deg,#101d19,#09110f);border:1px solid #20352d;border-radius:12px;overflow:hidden;position:relative}
 .chart svg{width:100%;height:100%}
-.chart-note{position:absolute;left:12px;top:10px;color:#dce5f2;font-size:11px}
-.chart-disclaimer{font-size:11px;color:var(--muted);margin-top:9px}
-.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
-.field{margin:13px 0}
-.field label{display:block;font-size:12px;color:#596579;font-weight:700;margin-bottom:7px}
-.trade-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.trade-btn{border:0;border-radius:9px;color:white;padding:15px 8px;font-weight:800;font-size:15px}
-.up{background:#079b68}.down{background:#df3946}
+.chart-note{position:absolute;left:13px;top:12px;color:#9ab8aa;font-size:11px;letter-spacing:.5px}
+.chart-disclaimer{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+.field{margin:14px 0}
+.field label{display:block;font-size:11px;color:#9aaba4;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+.trade-buttons{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:17px}
+.trade-btn{border:0;border-radius:10px;color:#06120d;padding:16px 8px;font-weight:900;font-size:15px;letter-spacing:.5px;transition:filter .2s,transform .2s}
+.trade-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.up{background:linear-gradient(135deg,#00e59b,#00b879)}
+.down{background:linear-gradient(135deg,#ff6574,#dc354b);color:white}
 .trade-btn:disabled{opacity:.5;cursor:not-allowed}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
-.stat{background:#f5f7fa;padding:12px;border-radius:9px}
-.stat strong{display:block;font-size:17px;margin-top:5px}
-h2{font-size:17px;margin:0 0 14px}
+.stat{background:var(--surface);border:1px solid #24352e;padding:13px;border-radius:10px;min-width:0}
+.stat strong{display:block;font-size:17px;margin-top:7px;color:#f0fff7;font-variant-numeric:tabular-nums}
+h2{font-size:17px;margin:0 0 15px;color:#f0fff7}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-weight:700}
-.empty{text-align:center;color:var(--muted);padding:22px 5px;font-size:13px}
-.positive{color:#079b68;font-weight:700}.negative{color:#df3946;font-weight:700}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:8}
-.bottom a{font-size:11px;text-decoration:none;color:#596579;text-align:center}
-.bottom a.active{color:var(--red);font-weight:800}
+th{color:var(--muted);font-weight:800}
+td{color:#d5e3dc}
+.empty{text-align:center;color:var(--muted);padding:24px 5px;font-size:13px}
+.positive{color:var(--green)!important;font-weight:800}
+.negative{color:#ff6574!important;font-weight:800}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0c1311;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:11px 4px calc(11px + env(safe-area-inset-bottom));z-index:8}
+.bottom a{font-size:11px;text-decoration:none;color:#82918f;text-align:center}
+.bottom a.active{color:var(--green);font-weight:900}
+#adminOutcomePanel{background:#14231c!important;border-color:#31533f!important}
+#adminOutcomePanel .label{color:var(--green)}
 @media(max-width:750px){
- header{padding:0 15px}.top-grid,.trade-grid{grid-template-columns:1fr}
- main{padding:15px 12px 90px}
+ header{padding:0 15px}
+ .top-grid,.trade-grid{grid-template-columns:1fr}
+ main{padding:15px 12px 100px}
  .panel{padding:15px}
- .chart{height:230px}
- .stat-grid{grid-template-columns:repeat(3,1fr)}
+ .chart{height:235px}
+ .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stat{padding:10px 8px}
+ .stat strong{font-size:15px}
+ .price{font-size:24px}
 }
+
 </style>
 </head>
 <body>
@@ -104,8 +127,11 @@ th{color:var(--muted);font-weight:700}
      <option value="EUR/USD">EUR/USD</option>
      <option value="GBP/USD">GBP/USD</option>
      <option value="USD/JPY">USD/JPY</option>
-     <option value="Volatility 75">Volatility 75 Index</option>
+     <option value="Volatility 10">Volatility 10 Index</option>
+     <option value="Volatility 25">Volatility 25 Index</option>
      <option value="Volatility 50">Volatility 50 Index</option>
+     <option value="Volatility 75">Volatility 75 Index</option>
+     <option value="Volatility 100">Volatility 100 Index</option>
      <option value="Gold">Gold (XAU/USD)</option>
      <option value="Bitcoin">Bitcoin (BTC/USD)</option>
     </select>
@@ -125,6 +151,20 @@ th{color:var(--muted);font-weight:700}
     <polyline id="priceLine" points="" fill="none" stroke="#27c78a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
    </svg>
   </div>
+  <div class="digit-monitor" style="margin-top:14px;padding:15px;background:#101917;border:1px solid #202d2c;border-radius:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong>LAST DIGIT MONITOR</strong>
+    <span style="color:#82918f;font-size:12px">SIMULATED TICKS</span>
+   </div>
+   <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+    <div id="currentDigit" style="font-size:38px;font-weight:800;color:#00e59b">-</div>
+    <div>
+     <div style="font-size:12px;color:#82918f">LATEST DIGIT</div>
+     <div id="digitMarket" style="font-size:13px">Waiting for feed</div>
+    </div>
+   </div>
+   <div id="digitHistory" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"></div>
+  </div>
   <div class="chart-disclaimer">Illustrative chart generated locally for practice. It is not connected to an exchange or broker.</div>
  </section>
 
@@ -136,12 +176,14 @@ th{color:var(--muted);font-weight:700}
     <input id="stake" type="number" min="0.01" step="0.01" value="10">
    </div>
    <div class="field">
-    <label for="duration">Trade duration</label>
+    <label for="duration">Duration (ticks)</label>
     <select id="duration">
-     <option value="10">10 seconds</option>
-     <option value="30" selected>30 seconds</option>
-     <option value="60">1 minute</option>
-     <option value="300">5 minutes</option>
+     <option value="1">1 tick</option>
+     <option value="2">2 ticks</option>
+     <option value="5" selected>5 ticks</option>
+     <option value="10">10 ticks</option>
+     <option value="25">25 ticks</option>
+     <option value="50">50 ticks</option>
     </select>
    </div>
    <div class="field">
@@ -270,7 +312,7 @@ function render(){
  $('totalTrades').textContent=state.history.length;
  $('winRate').textContent=state.history.length?Math.round(state.won/state.history.length*100)+'%':'0%';
  if(state.open.length){
-  $('openPositions').innerHTML='<table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Time left</th></tr></thead><tbody>'+state.open.map(t=>'<tr><td>'+t.market+'</td><td>'+t.direction+'</td><td>'+money(t.stake)+'</td><td>'+Math.max(0,Math.ceil((t.end-Date.now())/1000))+'s</td></tr>').join('')+'</tbody></table>';
+  $('openPositions').innerHTML='<table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Ticks left</th></tr></thead><tbody>'+state.open.map(t=>'<tr><td>'+t.market+'</td><td>'+t.direction+'</td><td>'+money(t.stake)+'</td><td>'+Math.max(0,typeof t.expiryTick==='number'?t.expiryTick-(marketTicks[t.market]||0):Math.ceil((t.end-Date.now())/1200))+'s</td></tr>').join('')+'</tbody></table>';
  }else $('openPositions').innerHTML='<div class="empty">No open demo trades.</div>';
  if(state.history.length){
   $('history').innerHTML='<table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Result</th><th>P/L</th></tr></thead><tbody>'+state.history.slice(0,30).map(t=>'<tr><td>'+t.market+'</td><td>'+t.direction+'</td><td>'+money(t.stake)+'</td><td>'+t.result+'</td><td class="'+(t.profit>=0?'positive':'negative')+'">'+money(t.profit)+'</td></tr>').join('')+'</tbody></table>';
@@ -295,23 +337,34 @@ $('resetBtn').onclick=()=>{
  state={balance:state.startingBalance,startingBalance:state.startingBalance,open:[],history:[],won:0,lost:0,net:0};save();
 };
 
-const prices={'EUR/USD':1.08450,'GBP/USD':1.27100,'USD/JPY':149.500,'Volatility 75':8500,'Volatility 50':5200,'Gold':2650,'Bitcoin':95000};
+const prices={'EUR/USD':1.08450,'GBP/USD':1.27100,'USD/JPY':149.500,'Volatility 10':1000,'Volatility 25':2500,'Volatility 50':5200,'Volatility 75':8500,'Volatility 100':10000,'Gold':2650,'Bitcoin':95000};
 const marketPrices={...prices};
+const marketTicks=Object.fromEntries(Object.keys(prices).map(k=>[k,0]));
 let currentPrice=marketPrices[$('market').value];
 let points=[];
-function formatPrice(p){
- const market=$('market').value;
+let digitHistory=[];
+function formatPrice(p,market=$('market').value){
  return p.toLocaleString('en-US',{minimumFractionDigits:market==='USD/JPY'?3:market==='Bitcoin'||market==='Gold'?2:market.startsWith('Volatility')?2:5,maximumFractionDigits:market==='USD/JPY'?3:market==='Bitcoin'||market==='Gold'||market.startsWith('Volatility')?2:5});
 }
 function updateChart(){
+ for(const market of Object.keys(marketPrices)){
+  marketPrices[market]=Math.max(0.00001,marketPrices[market]+(Math.random()-.49)*(marketPrices[market]*.0007));
+  marketTicks[market]++;
+ }
  const market=$('market').value;
- marketPrices[market]=Math.max(0.00001,marketPrices[market]+(Math.random()-.49)*(marketPrices[market]*.0007));
  currentPrice=marketPrices[market];
- $('price').textContent=formatPrice(currentPrice);
+ const digit=Number(formatPrice(currentPrice,market).replace(/\D/g,'').slice(-1));
+ digitHistory.unshift(digit);
+ if(digitHistory.length>20)digitHistory.pop();
+ $('currentDigit').textContent=digit;
+ $('digitMarket').textContent=market+' · Tick '+marketTicks[market];
+ $('digitHistory').innerHTML=digitHistory.map((d,i)=>'<span style="width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:'+(i===0?'#00e59b':'#1b2925')+';color:'+(i===0?'#07110d':'#dce8e3')+';font-weight:700">'+d+'</span>').join('');
+ $('price').textContent=formatPrice(currentPrice,market);
  points.push(currentPrice);if(points.length>65)points.shift();
  const min=Math.min(...points),max=Math.max(...points),range=max-min||1;
  const coords=points.map((p,i)=>(i/(Math.max(1,points.length-1))*900).toFixed(1)+','+(235-(p-min)/range*190).toFixed(1));
  $('priceLine').setAttribute('points',coords.join(' '));
+ settleTrades();
 }
 $('market').onchange=()=>{currentPrice=marketPrices[$('market').value];points=[];updateChart()};
 updateChart();setInterval(updateChart,1200);
@@ -323,7 +376,8 @@ function placeTrade(direction){
  if(state.open.length>=5){alert('Maximum 5 open demo positions.');return}
  const contractType=$('contractType').value;
  const barrier=Number($('barrier').value);
- const trade={id:Date.now()+Math.random(),market:$('market').value,direction,contractType,barrier,stake,entry:currentPrice,end:Date.now()+duration*1000,payout:Number($('payout').value)};
+ const market=$('market').value;
+ const trade={id:Date.now()+Math.random(),market,direction,contractType,barrier,stake,entry:marketPrices[market],entryTick:marketTicks[market],expiryTick:marketTicks[market]+duration,payout:Number($('payout').value)};
  state.balance-=stake;
  state.open.push(trade);save();
 }
@@ -334,12 +388,20 @@ $('underBtn').onclick=()=>placeTrade('UNDER');
 
 function settleTrades(){
  const now=Date.now();
- const finished=state.open.filter(t=>now>=t.end);
+ const finished=state.open.filter(t=>
+  typeof t.expiryTick==='number'
+   ? (marketTicks[t.market]||0)>=t.expiryTick
+   : now>=t.end
+ );
  if(!finished.length){render();return}
- state.open=state.open.filter(t=>now<t.end);
+ state.open=state.open.filter(t=>
+  typeof t.expiryTick==='number'
+   ? (marketTicks[t.market]||0)<t.expiryTick
+   : now<t.end
+ );
  for(const t of finished){
   const movement=marketPrices[t.market]-t.entry;
-  const digitText=formatPrice(marketPrices[t.market]).replace(/\D/g,'');
+  const digitText=formatPrice(marketPrices[t.market],t.market).replace(/\D/g,'');
   const exitDigit=Number(digitText.slice(-1));
   let won;
   if(t.contractType==='OVER_UNDER'){
@@ -357,7 +419,7 @@ function settleTrades(){
  }
  save();
 }
-render();setInterval(settleTrades,500);
+render();
 
 }
 </script>
