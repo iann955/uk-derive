@@ -85,6 +85,23 @@ td{color:#263449}
  .price{font-size:24px}
 }
 
+
+/* IAN AI MARKET ANALYST */
+.ai-panel{margin:0 0 16px;background:#fff;border:1px solid #dce3eb;border-radius:15px;padding:18px;box-shadow:0 3px 14px #101c3009}
+.ai-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-status{font-size:11px;font-weight:800;color:#687385;background:#edf1f5;padding:7px 11px;border-radius:20px}
+.ai-status.running{background:#e5f7ef;color:#008f5b}
+.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.ai-stat{background:#f7f9fb;border:1px solid #e6eaf0;padding:12px;border-radius:10px;min-width:0}
+.ai-stat strong{display:block;margin-top:6px;font-size:15px;color:#18212f}
+.ai-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.ai-controls label{font-size:11px;color:#687385;font-weight:800;display:block;margin-bottom:7px}
+.ai-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.ai-actions button{border:0;border-radius:9px;padding:13px 5px;font-weight:900;color:#fff}
+.ai-start{background:#00a86b}.ai-pause{background:#d99a16}.ai-stop{background:#ec3b4a}
+.ai-log{margin-top:13px;padding:12px;background:#f7f9fb;border-radius:9px;font-size:12px;color:#526071;min-height:42px;line-height:1.5}
+@media(max-width:480px){.ai-panel{padding:14px}.ai-grid{gap:7px}.ai-stat{padding:10px}.ai-stat strong{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -167,6 +184,38 @@ td{color:#263449}
    <div id="digitHistory" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"></div>
   </div>
   <div class="chart-disclaimer">Illustrative chart generated locally for practice. It is not connected to an exchange or broker.</div>
+ </section>
+
+
+ <section class="ai-panel" id="ianAiPanel">
+  <div class="ai-heading">
+   <div><div class="label">UK DERIVE INTELLIGENCE</div><h2 style="margin:6px 0 0">IAN AI MARKET ANALYST</h2></div>
+   <span class="ai-status" id="aiStatus">AI STOPPED</span>
+  </div>
+  <div class="ai-grid">
+   <div class="ai-stat"><span class="label">MARKET TREND</span><strong id="aiTrend">Collecting data</strong></div>
+   <div class="ai-stat"><span class="label">MOMENTUM</span><strong id="aiMomentum">Waiting</strong></div>
+   <div class="ai-stat"><span class="label">SUPPORT</span><strong id="aiSupport">--</strong></div>
+   <div class="ai-stat"><span class="label">RESISTANCE</span><strong id="aiResistance">--</strong></div>
+   <div class="ai-stat"><span class="label">MARKET CONDITION</span><strong id="aiCondition">Waiting</strong></div>
+   <div class="ai-stat"><span class="label">CURRENT SIGNAL</span><strong id="aiSignal">No signal</strong></div>
+   <div class="ai-stat"><span class="label">AI OPEN TRADES</span><strong id="aiOpenCount">0</strong></div>
+   <div class="ai-stat"><span class="label">AI WINS</span><strong id="aiWins">0</strong></div>
+   <div class="ai-stat"><span class="label">AI NET P/L</span><strong id="aiNet">$0.00</strong></div>
+  </div>
+  <div class="ai-controls">
+   <div><label for="aiStake">AI STAKE (USD)</label><input id="aiStake" type="number" min="0.01" step="0.01" value="2"></div>
+   <div><label for="aiDuration">AI DURATION</label><select id="aiDuration"><option value="5">5 ticks</option><option value="10" selected>10 ticks</option><option value="25">25 ticks</option><option value="50">50 ticks</option></select></div>
+   <div><label for="aiMaxPositions">MAX AI OPEN TRADES</label><select id="aiMaxPositions"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select></div>
+   <div><label for="aiDailyLimit">MAX DEMO LOSS (USD)</label><input id="aiDailyLimit" type="number" min="1" step="1" value="20"></div>
+  </div>
+  <div class="ai-actions">
+   <button class="ai-start" id="aiStart">START AI</button>
+   <button class="ai-pause" id="aiPause" disabled>PAUSE</button>
+   <button class="ai-stop" id="aiStop" disabled>STOP AI</button>
+  </div>
+  <div class="ai-log" id="aiLog">AI is stopped. Start it to analyse the selected simulated market.</div>
+  <div class="chart-disclaimer">Demo automation only. Uses locally simulated prices, not live broker data.</div>
  </section>
 
  <section class="trade-grid">
@@ -312,6 +361,13 @@ function render(){
  $('netPL').className=state.net>=0?'positive':'negative';
  $('totalTrades').textContent=state.history.length;
  $('winRate').textContent=state.history.length?Math.round(state.won/state.history.length*100)+'%':'0%';
+ const aiHistory=state.history.filter(t=>t.source==='IAN_AI');
+ const aiWins=aiHistory.filter(t=>t.result==='Won').length;
+ const aiNet=aiHistory.reduce((sum,t)=>sum+Number(t.profit||0),0);
+ $('aiOpenCount').textContent=state.open.filter(t=>t.source==='IAN_AI').length;
+ $('aiWins').textContent=aiWins;
+ $('aiNet').textContent=money(aiNet);
+ $('aiNet').className=aiNet>=0?'positive':'negative';
  if(state.open.length){
   $('openPositions').innerHTML='<table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Ticks left</th></tr></thead><tbody>'+state.open.map(t=>'<tr><td>'+t.market+'</td><td>'+t.direction+'</td><td>'+money(t.stake)+'</td><td>'+Math.max(0,typeof t.expiryTick==='number'?t.expiryTick-(marketTicks[t.market]||0):Math.ceil((t.end-Date.now())/1200))+'s</td></tr>').join('')+'</tbody></table>';
  }else $('openPositions').innerHTML='<div class="empty">No open demo trades.</div>';
@@ -344,6 +400,90 @@ const marketTicks=Object.fromEntries(Object.keys(prices).map(k=>[k,0]));
 let currentPrice=marketPrices[$('market').value];
 let points=[];
 let digitHistory=[];
+const marketHistory=Object.fromEntries(Object.keys(prices).map(k=>[k,[]]));
+let aiRunning=false,aiPaused=false;
+const AI_RISK_KEY=KEY+'_ian_ai_risk';
+let aiRisk={day:new Date().toLocaleDateString(),loss:0};
+try{
+ const stored=JSON.parse(localStorage.getItem(AI_RISK_KEY));
+ if(stored&&typeof stored.loss==='number'&&typeof stored.day==='string')aiRisk=stored;
+}catch(e){}
+function saveAiRisk(){localStorage.setItem(AI_RISK_KEY,JSON.stringify(aiRisk))}
+function refreshAiDay(){
+ const today=new Date().toLocaleDateString();
+ if(aiRisk.day!==today){aiRisk={day:today,loss:0};saveAiRisk()}
+}
+const aiLastEntryTick={};
+function aiLog(message){$('aiLog').textContent=message}
+function aiStatus(){
+ const el=$('aiStatus');
+ el.textContent=aiRunning?(aiPaused?'AI PAUSED':'AI RUNNING'):'AI STOPPED';
+ el.classList.toggle('running',aiRunning&&!aiPaused);
+ $('aiStart').disabled=aiRunning&&!aiPaused;
+ $('aiPause').disabled=!aiRunning||aiPaused;
+ $('aiStop').disabled=!aiRunning;
+}
+function analyseMarket(market){
+ const data=marketHistory[market]||[];
+ if(data.length<20)return null;
+ const recent=data.slice(-20),first=recent[0],last=recent[19];
+ const midpoint=recent[9];
+ const earlier=recent.slice(0,10).reduce((a,b)=>a+b,0)/10;
+ const later=recent.slice(10).reduce((a,b)=>a+b,0)/10;
+ const mean=recent.reduce((a,b)=>a+b,0)/20;
+ const momentum=(later-earlier)/mean;
+ const trend=(last-first)/first;
+ const support=Math.min(...recent),resistance=Math.max(...recent);
+ const volatility=(resistance-support)/mean;
+ let direction='WAIT';
+ if(trend>0.00012&&momentum>0.00004)direction='UP';
+ if(trend< -0.00012&&momentum< -0.00004)direction='DOWN';
+ const condition=volatility>0.0025?'Volatile':volatility<0.0005?'Quiet':'Ranging';
+ return {direction,trend,momentum,support,resistance,condition};
+}
+function updateAiAnalysis(){
+ const market=$('market').value,a=analyseMarket(market);
+ if(!a){$('aiTrend').textContent='Collecting data';$('aiMomentum').textContent='Waiting';$('aiSupport').textContent='--';$('aiResistance').textContent='--';$('aiCondition').textContent='Waiting';$('aiSignal').textContent='No signal';return null}
+ $('aiTrend').textContent=a.trend>0.00012?'Bullish':a.trend< -0.00012?'Bearish':'Sideways';
+ $('aiMomentum').textContent=a.momentum>0.00004?'Positive':a.momentum< -0.00004?'Negative':'Neutral';
+ $('aiSupport').textContent=formatPrice(a.support,market);
+ $('aiResistance').textContent=formatPrice(a.resistance,market);
+ $('aiCondition').textContent=a.condition;
+ $('aiSignal').textContent=a.direction==='WAIT'?'WAIT':a.direction;
+ return a;
+}
+function placeAiTrade(direction){
+ const stake=Number($('aiStake').value),duration=Number($('aiDuration').value);
+ const market=$('market').value;
+ const aiOpen=state.open.filter(t=>t.source==='IAN_AI').length;
+ const maxAi=Number($('aiMaxPositions').value);
+ if(!Number.isFinite(stake)||stake<=0||stake>state.balance){aiLog('AI stopped entering: invalid stake or insufficient demo balance.');return false}
+ if(aiOpen>=maxAi||state.open.length>=5)return false;
+ refreshAiDay();
+ const limit=Number($('aiDailyLimit').value);
+ const reserved=state.open.filter(t=>t.source==='IAN_AI').reduce((sum,t)=>sum+t.stake,0);
+ if(!Number.isFinite(limit)||limit<=0||aiRisk.loss+reserved+stake>limit){
+  aiRunning=false;aiPaused=false;aiStatus();
+  aiLog('AI stopped: daily demo loss limit reached or insufficient risk allowance.');
+  return false;
+ }
+ const trade={id:Date.now()+Math.random(),market,direction,contractType:'RISE_FALL',barrier:0,stake,entry:marketPrices[market],entryTick:marketTicks[market],expiryTick:marketTicks[market]+duration,payout:Number($('payout').value),source:'IAN_AI'};
+ state.balance-=stake;state.open.push(trade);aiLastEntryTick[market]=marketTicks[market];save();
+ aiLog('AI opened '+direction+' on '+market+' · $'+stake+' stake · '+duration+' ticks.');
+ return true;
+}
+function runAiCycle(){
+ refreshAiDay();
+ const a=updateAiAnalysis();
+ if(!aiRunning||aiPaused||!a)return;
+ const limit=Number($('aiDailyLimit').value);
+ if(!Number.isFinite(limit)||limit<=0){aiLog('Set a valid maximum demo loss to run AI.');return}
+ if(aiRisk.loss+state.open.filter(t=>t.source==='IAN_AI').reduce((sum,t)=>sum+t.stake,0)>=limit){aiRunning=false;aiPaused=false;aiStatus();aiLog('AI stopped: maximum demo loss reached.');return}
+ const market=$('market').value;
+ if(a.direction!=='WAIT'&&marketTicks[market]-(aiLastEntryTick[market]||0)>=5){
+  placeAiTrade(a.direction);
+ }
+}
 function formatPrice(p,market=$('market').value){
  return p.toLocaleString('en-US',{minimumFractionDigits:market==='USD/JPY'?3:market==='Bitcoin'||market==='Gold'?2:market.startsWith('Volatility')?2:5,maximumFractionDigits:market==='USD/JPY'?3:market==='Bitcoin'||market==='Gold'||market.startsWith('Volatility')?2:5});
 }
@@ -362,10 +502,12 @@ function updateChart(){
  $('digitHistory').innerHTML=digitHistory.map((d,i)=>'<span style="width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:'+(i===0?'#00a86b':'#edf1f5')+';color:'+(i===0?'#ffffff':'#263449')+';font-weight:700">'+d+'</span>').join('');
  $('price').textContent=formatPrice(currentPrice,market);
  points.push(currentPrice);if(points.length>65)points.shift();
+ marketHistory[market].push(currentPrice);if(marketHistory[market].length>60)marketHistory[market].shift();
  const min=Math.min(...points),max=Math.max(...points),range=max-min||1;
  const coords=points.map((p,i)=>(i/(Math.max(1,points.length-1))*900).toFixed(1)+','+(235-(p-min)/range*190).toFixed(1));
  $('priceLine').setAttribute('points',coords.join(' '));
  settleTrades();
+ runAiCycle();
 }
 $('market').onchange=()=>{currentPrice=marketPrices[$('market').value];points=[];updateChart()};
 updateChart();setInterval(updateChart,1200);
@@ -386,6 +528,13 @@ $('upBtn').onclick=()=>placeTrade('UP');
 $('downBtn').onclick=()=>placeTrade('DOWN');
 $('overBtn').onclick=()=>placeTrade('OVER');
 $('underBtn').onclick=()=>placeTrade('UNDER');
+$('aiStart').onclick=()=>{
+ aiRunning=true;aiPaused=false;aiStatus();
+ aiLog('AI started. Analysing '+$('market').value+' simulated prices.');
+ runAiCycle();
+};
+$('aiPause').onclick=()=>{aiPaused=true;aiStatus();aiLog('AI paused. Existing trades will settle normally.')};
+$('aiStop').onclick=()=>{aiRunning=false;aiPaused=false;aiStatus();aiLog('AI stopped. Existing trades will settle normally.')};
 
 function settleTrades(){
  const now=Date.now();
@@ -410,10 +559,11 @@ function settleTrades(){
   }else{
    won=(t.direction==='UP'&&movement>0)||(t.direction==='DOWN'&&movement<0);
   }
-  if(IS_ADMIN && $('adminWinRate').value==='70'){
+  if(IS_ADMIN && $('adminWinRate').value==='70' && t.source!=='IAN_AI'){
    won=Math.random()<0.70;
   }
   const profit=won?t.stake*t.payout:-t.stake;
+  if(t.source==='IAN_AI'&&!won){refreshAiDay();aiRisk.loss+=t.stake;saveAiRisk()}
   if(won){state.balance+=t.stake+profit;state.won++}else state.lost++;
   state.net+=profit;
   state.history.unshift({...t,result:won?'Won':'Lost',profit});
