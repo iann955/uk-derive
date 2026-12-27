@@ -87,8 +87,8 @@ body{background:#f6f8f7;color:#172033}
 .hub-action{background:#e53945;color:white;padding:12px 17px;border-radius:9px;font-size:13px;font-weight:800;white-space:nowrap}
 .hub-heading{font-size:17px;margin:25px 0 13px}
 .hub-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.hub-product{border:1px solid var(--line);border-radius:12px;padding:17px;display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start}
-.hub-icon{width:40px;height:40px;border-radius:10px;background:#effaf3;color:#008c4c;display:grid;place-items:center;font-size:23px;font-weight:bold}
+.hub-product{border:1px solid var(--line);border-radius:12px;padding:17px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}
+.hub-icon{display:block;width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .hub-category{font-size:10px;font-weight:800;letter-spacing:.5px;color:#718096}
 .hub-product h3{font-size:16px;margin:7px 0}
 .hub-product p{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 10px}
@@ -271,7 +271,7 @@ body{background:#f6f8f7;color:#172033}
   <h3 class="hub-heading">Trading accounts</h3>
   <div class="hub-products">
    <article class="hub-product">
-    <div class="hub-icon">↗</div>
+    <img class="hub-icon" src="images/uk-derive-trader.webp" alt="UK Derive Trader trading platform">
     <div>
      <span class="hub-category">OPTIONS & MULTIPLIERS</span>
      <h3>UK Derive Trader</h3>
@@ -282,7 +282,7 @@ body{background:#f6f8f7;color:#172033}
    </article>
 
    <article class="hub-product">
-    <div class="hub-icon">▥</div>
+    <img class="hub-icon" src="images/uk-derive-cfd.webp" alt="CFD global markets">
     <div>
      <span class="hub-category">CFDs</span>
      <h3>CFD trading</h3>
