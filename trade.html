@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c30">
+<title>Trade | UK DERIVE</title>
+<style>
+:root{--navy:#101c30;--red:#e53945;--green:#00a86b;--bg:#f3f5f8;--muted:#788397;--line:#e5e9ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#172033;font-family:Arial,sans-serif}
+header{height:64px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}
+.demo{font-size:11px;background:#26364e;padding:8px 12px;border-radius:20px;color:#fff}
+main{max-width:1250px;margin:auto;padding:22px 16px 90px}
+.notice{background:#fff5df;border:1px solid #f0d99e;color:#76551a;padding:11px 13px;border-radius:9px;font-size:12px;margin-bottom:18px}
+.top-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;min-width:0}
+.label{font-size:12px;color:var(--muted);font-weight:700}
+.balance{font-size:30px;font-weight:800;margin:7px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.small-btn{background:white;border:1px solid var(--line);padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700}
+input,select{width:100%;border:1px solid #dce2ea;border-radius:8px;padding:12px;background:#fff;color:#172033;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+.balance-edit{display:none;gap:8px;margin-top:12px}
+.balance-edit.show{display:flex}
+.balance-edit input{max-width:180px}
+.chart-panel{margin-top:15px}
+.market-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.market-row select{max-width:230px}
+.price{font-size:25px;font-weight:800}
+.chart{height:260px;background:#101c30;border-radius:10px;overflow:hidden;position:relative}
+.chart svg{width:100%;height:100%}
+.chart-note{position:absolute;left:12px;top:10px;color:#dce5f2;font-size:11px}
+.chart-disclaimer{font-size:11px;color:var(--muted);margin-top:9px}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
+.field{margin:13px 0}
+.field label{display:block;font-size:12px;color:#596579;font-weight:700;margin-bottom:7px}
+.trade-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.trade-btn{border:0;border-radius:9px;color:white;padding:15px 8px;font-weight:800;font-size:15px}
+.up{background:#079b68}.down{background:#df3946}
+.trade-btn:disabled{opacity:.5;cursor:not-allowed}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.stat{background:#f5f7fa;padding:12px;border-radius:9px}
+.stat strong{display:block;font-size:17px;margin-top:5px}
+h2{font-size:17px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:22px 5px;font-size:13px}
+.positive{color:#079b68;font-weight:700}.negative{color:#df3946;font-weight:700}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:8}
+.bottom a{font-size:11px;text-decoration:none;color:#596579;text-align:center}
+.bottom a.active{color:var(--red);font-weight:800}
+@media(max-width:750px){
+ header{padding:0 15px}.top-grid,.trade-grid{grid-template-columns:1fr}
+ main{padding:15px 12px 90px}
+ .panel{padding:15px}
+ .chart{height:230px}
+ .stat-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="logo" href="dashboard.html" style="color:white;text-decoration:none">UK <span>DERIVE</span></a>
+ <span class="demo">DEMO ACCOUNT · SIMULATED</span>
+</header>
+
+<main>
+ <div class="notice">Demo environment only. Prices and trades on this page are simulated and do not represent live market prices or real trading.</div>
+
+ <section class="top-grid">
+  <div class="panel">
+   <div class="row">
+    <div>
+     <div class="label">DEMO ACCOUNT BALANCE</div>
+     <div class="balance" id="balance">$10,000.00</div>
+    </div>
+    <button class="small-btn" id="editBalanceBtn">Change balance</button>
+   </div>
+   <div class="balance-edit" id="balanceEdit">
+    <input id="newBalance" type="number" min="1" max="100000000" step="0.01" placeholder="Enter demo amount">
+    <button class="small-btn" id="saveBalanceBtn">Save</button>
+    <button class="small-btn" id="cancelBalanceBtn">Cancel</button>
+   </div>
+   <div class="label" style="margin-top:10px">Your practice account balance</div>
+  </div>
+  <div class="panel">
+   <div class="label">ACCOUNT TYPE</div>
+   <div class="balance" style="font-size:21px">Demo</div>
+   <div class="label">No deposits · No withdrawals · No real funds</div>
+   <button class="small-btn" id="resetBtn" style="margin-top:14px">Reset demo account</button>
+  </div>
+ </section>
+
+ <section class="panel chart-panel">
+  <div class="market-row">
+   <div>
+    <div class="label">SIMULATED MARKET</div>
+    <select id="market">
+     <option value="EUR/USD">EUR/USD</option>
+     <option value="GBP/USD">GBP/USD</option>
+     <option value="USD/JPY">USD/JPY</option>
+     <option value="Volatility 75">Volatility 75 Index</option>
+     <option value="Volatility 50">Volatility 50 Index</option>
+     <option value="Gold">Gold (XAU/USD)</option>
+     <option value="Bitcoin">Bitcoin (BTC/USD)</option>
+    </select>
+   </div>
+   <div style="text-align:right">
+    <div class="label">SIMULATED PRICE</div>
+    <div class="price" id="price">1.08450</div>
+   </div>
+  </div>
+  <div class="chart">
+   <div class="chart-note">UK DERIVE · DEMO PRICE FEED</div>
+   <svg viewBox="0 0 900 260" preserveAspectRatio="none">
+    <g stroke="#304057" stroke-width="1">
+     <path d="M0 55H900 M0 110H900 M0 165H900 M0 220H900"/>
+     <path d="M150 0V260 M300 0V260 M450 0V260 M600 0V260 M750 0V260"/>
+    </g>
+    <polyline id="priceLine" points="" fill="none" stroke="#27c78a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+   </svg>
+  </div>
+  <div class="chart-disclaimer">Illustrative chart generated locally for practice. It is not connected to an exchange or broker.</div>
+ </section>
+
+ <section class="trade-grid">
+  <div class="panel">
+   <h2>Place a demo trade</h2>
+   <div class="field">
+    <label for="stake">Trade amount (USD)</label>
+    <input id="stake" type="number" min="0.01" step="0.01" value="10">
+   </div>
+   <div class="field">
+    <label for="duration">Trade duration</label>
+    <select id="duration">
+     <option value="10">10 seconds</option>
+     <option value="30" selected>30 seconds</option>
+     <option value="60">1 minute</option>
+     <option value="300">5 minutes</option>
+    </select>
+   </div>
+   <div class="field">
+    <label for="payout">Illustrative payout</label>
+    <select id="payout">
+     <option value="0.8">80% return</option>
+     <option value="0.7">70% return</option>
+     <option value="0.9">90% return</option>
+    </select>
+   </div>
+   <div class="trade-buttons">
+    <button class="trade-btn up" id="upBtn">▲ UP</button>
+    <button class="trade-btn down" id="downBtn">▼ DOWN</button>
+   </div>
+   <div class="chart-disclaimer">The payout is an example setting, not a broker quote. A winning trade earns the selected return; a losing trade loses its stake.</div>
+  </div>
+
+  <div class="panel">
+   <h2>Account summary</h2>
+   <div class="stat-grid">
+    <div class="stat"><span class="label">Open</span><strong id="openCount">0</strong></div>
+    <div class="stat"><span class="label">Won</span><strong id="wonCount">0</strong></div>
+    <div class="stat"><span class="label">Lost</span><strong id="lostCount">0</strong></div>
+   </div>
+   <div class="stat-grid">
+    <div class="stat"><span class="label">Net P/L</span><strong id="netPL">$0.00</strong></div>
+    <div class="stat"><span class="label">Total trades</span><strong id="totalTrades">0</strong></div>
+    <div class="stat"><span class="label">Win rate</span><strong id="winRate">0%</strong></div>
+   </div>
+   <p class="chart-disclaimer">All figures are stored locally in this browser on this device.</p>
+  </div>
+ </section>
+
+ <section class="panel" style="margin-top:15px">
+  <h2>Open positions</h2>
+  <div id="openPositions" class="empty">No open demo trades.</div>
+ </section>
+
+ <section class="panel" style="margin-top:15px">
+  <h2>Trade history</h2>
+  <div id="history" class="empty">Your completed trades will appear here.</div>
+ </section>
+</main>
+
+<nav class="bottom">
+ <a href="dashboard.html">⌂<br>Home</a>
+ <a class="active" href="trade.html">▥<br>Trade</a>
+ <a href="dashboard.html#products">▤<br>Markets</a>
+ <a href="dashboard.html#products">⇄<br>Exchange</a>
+ <a href="dashboard.html#products">▣<br>Portfolio</a>
+</nav>
+
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase=createClient(
+ 'https://wtxtihogsytstelqseog.supabase.co',
+ 'sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm'
+);
+
+const {data,error}=await supabase.auth.getUser();
+
+if(error||!data.user){
+ window.location.replace('login.html');
+}else if(!data.user.email_confirmed_at){
+ document.body.innerHTML='<main style="max-width:500px;margin:15vh auto;padding:25px;font-family:Arial;text-align:center"><h2>Email verification required</h2><p>Please verify your email before trading.</p><a href="register.html">Return to registration</a></main>';
+}else{
+
+const $=id=>document.getElementById(id);
+const KEY='ukderive_demo_v1_'+data.user.id;
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||typeof state.balance!=='number'){
+ state={balance:10000,startingBalance:10000,open:[],history:[],won:0,lost:0,net:0};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function money(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function render(){
+ $('balance').textContent=money(state.balance);
+ $('openCount').textContent=state.open.length;
+ $('wonCount').textContent=state.won;
+ $('lostCount').textContent=state.lost;
+ $('netPL').textContent=money(state.net);
+ $('netPL').className=state.net>=0?'positive':'negative';
+ $('totalTrades').textContent=state.history.length;
+ $('winRate').textContent=state.history.length?Math.round(state.won/state.history.length*100)+'%':'0%';
+ if(state.open.length){
+  $('openPositions').innerHTML='<table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Time left</th></tr></thead><tbody>'+state.open.map(t=>'<tr><td>'+t.market+'</td><td>'+t.direction+'</td><td>'+money(t.stake)+'</td><td>'+Math.max(0,Math.ceil((t.end-Date.now())/1000))+'s</td></tr>').join('')+'</tbody></table>';
+ }else $('openPositions').innerHTML='<div class="empty">No open demo trades.</div>';
+ if(state.history.length){
+  $('history').innerHTML='<table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Result</th><th>P/L</th></tr></thead><tbody>'+state.history.slice(0,30).map(t=>'<tr><td>'+t.market+'</td><td>'+t.direction+'</td><td>'+money(t.stake)+'</td><td>'+t.result+'</td><td class="'+(t.profit>=0?'positive':'negative')+'">'+money(t.profit)+'</td></tr>').join('')+'</tbody></table>';
+ }else $('history').innerHTML='<div class="empty">Your completed trades will appear here.</div>';
+}
+$('editBalanceBtn').onclick=()=>{
+ $('balanceEdit').classList.add('show');
+ $('newBalance').value=state.startingBalance;
+};
+$('cancelBalanceBtn').onclick=()=>$('balanceEdit').classList.remove('show');
+$('saveBalanceBtn').onclick=()=>{
+ const n=Number($('newBalance').value);
+ if(!Number.isFinite(n)||n<=0||n>100000000){alert('Enter an amount greater than 0 and no more than 100,000,000.');return}
+ if(state.open.length){alert('Wait until all open trades finish before changing the demo balance.');return}
+ if(!confirm('Set your demo balance to '+money(n)+'? This will clear your previous demo trade history.'))return;
+ state={balance:n,startingBalance:n,open:[],history:[],won:0,lost:0,net:0};
+ $('balanceEdit').classList.remove('show');save();
+};
+$('resetBtn').onclick=()=>{
+ if(!confirm('Reset your demo account to your chosen starting balance and clear all demo trade history?'))return;
+ if(state.open.length){alert('Wait until open trades finish before resetting.');return}
+ state={balance:state.startingBalance,startingBalance:state.startingBalance,open:[],history:[],won:0,lost:0,net:0};save();
+};
+
+const prices={'EUR/USD':1.08450,'GBP/USD':1.27100,'USD/JPY':149.500,'Volatility 75':8500,'Volatility 50':5200,'Gold':2650,'Bitcoin':95000};
+const marketPrices={...prices};
+let currentPrice=marketPrices[$('market').value];
+let points=[];
+function formatPrice(p){
+ const market=$('market').value;
+ return p.toLocaleString('en-US',{minimumFractionDigits:market==='USD/JPY'?3:market==='Bitcoin'||market==='Gold'?2:market.startsWith('Volatility')?2:5,maximumFractionDigits:market==='USD/JPY'?3:market==='Bitcoin'||market==='Gold'||market.startsWith('Volatility')?2:5});
+}
+function updateChart(){
+ const market=$('market').value;
+ marketPrices[market]=Math.max(0.00001,marketPrices[market]+(Math.random()-.49)*(marketPrices[market]*.0007));
+ currentPrice=marketPrices[market];
+ $('price').textContent=formatPrice(currentPrice);
+ points.push(currentPrice);if(points.length>65)points.shift();
+ const min=Math.min(...points),max=Math.max(...points),range=max-min||1;
+ const coords=points.map((p,i)=>(i/(Math.max(1,points.length-1))*900).toFixed(1)+','+(235-(p-min)/range*190).toFixed(1));
+ $('priceLine').setAttribute('points',coords.join(' '));
+}
+$('market').onchange=()=>{currentPrice=marketPrices[$('market').value];points=[];updateChart()};
+updateChart();setInterval(updateChart,1200);
+
+function placeTrade(direction){
+ const stake=Number($('stake').value),duration=Number($('duration').value);
+ if(!Number.isFinite(stake)||stake<=0){alert('Enter a valid trade amount.');return}
+ if(stake>state.balance){alert('Your demo balance is too low for this stake.');return}
+ if(state.open.length>=5){alert('Maximum 5 open demo positions.');return}
+ const trade={id:Date.now()+Math.random(),market:$('market').value,direction,stake,entry:currentPrice,end:Date.now()+duration*1000,payout:Number($('payout').value)};
+ state.balance-=stake;
+ state.open.push(trade);save();
+}
+$('upBtn').onclick=()=>placeTrade('UP');
+$('downBtn').onclick=()=>placeTrade('DOWN');
+
+function settleTrades(){
+ const now=Date.now();
+ const finished=state.open.filter(t=>now>=t.end);
+ if(!finished.length){render();return}
+ state.open=state.open.filter(t=>now<t.end);
+ for(const t of finished){
+  const movement=marketPrices[t.market]-t.entry;
+  const won=(t.direction==='UP'&&movement>0)||(t.direction==='DOWN'&&movement<0);
+  const profit=won?t.stake*t.payout:-t.stake;
+  if(won){state.balance+=t.stake+profit;state.won++}else state.lost++;
+  state.net+=profit;
+  state.history.unshift({...t,result:won?'Won':'Lost',profit});
+ }
+ save();
+}
+render();setInterval(settleTrades,500);
+
+}
+</script>
+</body>
+</html>
