@@ -28,6 +28,19 @@ h1{font-size:25px}
 .refresh{background:#172c49;color:white}
 .status{display:inline-block;padding:6px 9px;background:#fff1ce;color:#77520b;border-radius:6px;font-size:12px}
 #message{padding:12px;border-radius:8px;background:#edf2f8;font-size:13px;white-space:pre-wrap}
+
+/* CUSTOMER GROWTH DASHBOARD */
+.growth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.growth-stat{background:white;padding:16px;border:1px solid #e3e8ef;border-radius:10px;min-width:0}
+.growth-stat span{display:block;color:#68758a;font-size:13px}
+.growth-stat strong{display:block;font-size:25px;margin-top:8px;overflow-wrap:anywhere}
+.customer-table-wrap{width:100%;overflow-x:auto}
+.customer-table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+.customer-table th,.customer-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e3e8ef;white-space:nowrap}
+.customer-table th{color:#68758a;background:#f7f9fc}
+#growthMessage{font-size:13px;color:#68758a;margin:10px 0}
+@media(max-width:700px){.growth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}main{margin:20px auto}.panel{padding:15px}}
 </style>
 </head>
@@ -45,6 +58,29 @@ h1{font-size:25px}
   <div class="stat">Approved<strong id="approvedCount">—</strong></div>
   <div class="stat">Rejected<strong id="rejectedCount">—</strong></div>
  </section>
+
+<!-- CUSTOMER GROWTH DASHBOARD -->
+<section class="panel" id="customerGrowth">
+ <h2>Customer Growth</h2>
+ <p class="muted">Registration, email confirmation, subscriptions and referrals.</p>
+ <div class="growth-grid">
+  <div class="growth-stat"><span>Total customers</span><strong id="growthTotal">—</strong></div>
+  <div class="growth-stat"><span>Email confirmed</span><strong id="growthConfirmed">—</strong></div>
+  <div class="growth-stat"><span>Active subscriptions</span><strong id="growthSubscriptions">—</strong></div>
+  <div class="growth-stat"><span>Referral registrations</span><strong id="growthReferrals">—</strong></div>
+ </div>
+ <button class="refresh" id="growthRefreshBtn">REFRESH CUSTOMER DATA</button>
+ <p id="growthMessage">Customer data has not been loaded yet.</p>
+ <h3>Recent customers</h3>
+ <div class="customer-table-wrap">
+  <table class="customer-table">
+   <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Country</th><th>Email status</th><th>Registered</th></tr></thead>
+   <tbody id="customerRows"><tr><td colspan="6">Loading customer data...</td></tr></tbody>
+  </table>
+ </div>
+ <p class="muted">Showing up to 100 most recent customer profiles.</p>
+</section>
+
  <section class="panel">
   <button class="refresh" id="refreshBtn">REFRESH SUBMISSIONS</button>
   <p class="muted">Customer identity documents are stored in private storage. Opening a document uses a temporary signed link.</p>
@@ -208,7 +244,66 @@ async function review(record,status){
  await loadSubmissions();
 }
 
+
+// CUSTOMER GROWTH DASHBOARD
+async function loadGrowthDashboard(){
+ const status=$('growthMessage');
+ const rows=$('customerRows');
+ status.textContent='Loading customer data...';
+ rows.replaceChildren();
+
+ const [profiles,confirmed,subscriptions,referrals]=await Promise.all([
+  supabase.from('customer_profiles')
+   .select('user_id,email,full_name,phone,country,email_confirmed_at,created_at',{count:'exact'})
+   .neq('user_id',ADMIN_UID).order('created_at',{ascending:false}).limit(100),
+  supabase.from('customer_profiles')
+   .select('user_id',{count:'exact',head:true})
+   .not('email_confirmed_at','is',null).neq('user_id',ADMIN_UID),
+  supabase.from('customer_subscriptions')
+   .select('id',{count:'exact',head:true}).eq('status','active'),
+  supabase.from('referral_attributions')
+   .select('id',{count:'exact',head:true})
+ ]);
+
+ const failed=[profiles,confirmed,subscriptions,referrals].find(x=>x.error);
+ if(failed){
+  status.textContent='Could not load customer data: '+failed.error.message;
+  rows.innerHTML='<tr><td colspan="6">Customer data could not be loaded.</td></tr>';
+  return;
+ }
+
+ const customers=profiles.data||[];
+ $('growthTotal').textContent=profiles.count??customers.length;
+ $('growthConfirmed').textContent=confirmed.count??0;
+ $('growthSubscriptions').textContent=subscriptions.count??0;
+ $('growthReferrals').textContent=referrals.count??0;
+
+ if(!customers.length){
+  rows.innerHTML='<tr><td colspan="6">No customer profiles found.</td></tr>';
+ }else{
+  customers.forEach(customer=>{
+   const tr=document.createElement('tr');
+   const values=[
+    customer.full_name||'Not provided',
+    customer.email||'Not provided',
+    customer.phone||'Not provided',
+    customer.country||'Not provided',
+    customer.email_confirmed_at?'Confirmed':'Pending',
+    customer.created_at?new Date(customer.created_at).toLocaleDateString():'Unknown'
+   ];
+   values.forEach(value=>{
+    const td=document.createElement('td');
+    td.textContent=String(value);
+    tr.append(td);
+   });
+   rows.append(tr);
+  });
+ }
+ status.textContent='Customer data loaded successfully.';
+}
+
 $('refreshBtn').addEventListener('click',loadSubmissions);
+$('growthRefreshBtn').addEventListener('click',loadGrowthDashboard);
 $('logoutBtn').addEventListener('click',async()=>{
  await supabase.auth.signOut();
  window.location.replace('login.html');
@@ -216,6 +311,7 @@ $('logoutBtn').addEventListener('click',async()=>{
 
 if(await checkAdmin()){
  await loadSubmissions();
+ await loadGrowthDashboard();
 }
 </script>
 </body>
