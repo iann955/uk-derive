@@ -313,10 +313,18 @@ module.exports = async function handler(req, res) {
       } catch (ignored) {}
     }
 
-    return send(res, stkRequestStarted ? 202 : 500, {
-      error: stkRequestStarted
-        ? 'The M-PESA request outcome is not yet known. Do not retry or pay again.'
-        : 'Payment request failed. Please try again or contact support.'
-    });
+    const statusCode = stkRequestStarted
+      ? 202
+      : (Number.isInteger(error.statusCode) ? error.statusCode : 500);
+
+    const safeMessage = stkRequestStarted
+      ? 'The M-PESA request outcome is not yet known. Do not retry or pay again.'
+      : ([401, 403].includes(statusCode)
+          ? error.message
+          : statusCode === 503
+            ? 'Authentication service is temporarily unavailable. Please try again.'
+            : 'Payment request failed. Please try again or contact support.');
+
+    return send(res, statusCode, { error: safeMessage });
   }
 };

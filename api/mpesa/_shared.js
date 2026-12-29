@@ -22,10 +22,16 @@ async function getAuthenticatedUser(req) {
   const auth = req.headers.authorization || '';
   const match = auth.match(/^Bearer\s+(.+)$/i);
 
-  if (!match) throw new Error('Please log in again.');
+  if (!match) {
+    const error = new Error('Please log in again.');
+    error.statusCode = 401;
+    throw error;
+  }
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error('Server authentication is not configured.');
+    const error = new Error('Server authentication is not configured.');
+    error.statusCode = 500;
+    throw error;
   }
 
   const response = await fetch(
@@ -38,12 +44,18 @@ async function getAuthenticatedUser(req) {
     }
   );
 
-  if (!response.ok) throw new Error('Your login session could not be verified.');
+  if (!response.ok) {
+    const error = new Error('Your login session could not be verified.');
+    error.statusCode = [401, 403].includes(response.status) ? 401 : 503;
+    throw error;
+  }
 
   const user = await response.json();
 
   if (!user.id || !user.email_confirmed_at) {
-    throw new Error('A confirmed customer account is required.');
+    const error = new Error('A confirmed customer account is required.');
+    error.statusCode = 403;
+    throw error;
   }
 
   return user;
