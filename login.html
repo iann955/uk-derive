@@ -76,6 +76,23 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const supabase = createClient('https://wtxtihogsytstelqseog.supabase.co','sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm');
 const $ = id => document.getElementById(id);
+const checkoutNext = (() => {
+  const raw = new URLSearchParams(location.search).get('next');
+  if (!raw) return '';
+  try {
+    const u = new URL(raw, location.origin);
+    const plan = u.searchParams.get('plan');
+    if (u.origin !== location.origin ||
+        !/^\/?checkout\.html$/.test(u.pathname) ||
+        !['pro_monthly','pro_annual'].includes(plan)) return '';
+    return 'checkout.html?plan=' + plan;
+  } catch { return ''; }
+})();
+const loginDestination = checkoutNext || 'dashboard.html';
+const registerLink = document.querySelector('.links a[href="register.html"]');
+if (registerLink && checkoutNext) {
+  registerLink.href = 'register.html?next=' + encodeURIComponent(checkoutNext);
+}
 const status = (message) => {
   $('status').textContent = message;
   $('status').classList.add('show');
@@ -98,13 +115,13 @@ $('loginForm').addEventListener('submit', async e => {
   $('loginBtn').disabled = false;
   $('loginBtn').textContent = 'Log In';
   if(error) return status(error.message);
-  if(data.session) window.location.href = 'dashboard.html';
+  if(data.session) window.location.href = loginDestination;
 });
 
 $('googleBtn').onclick = async () => {
   const {error} = await supabase.auth.signInWithOAuth({
     provider:'google',
-    options:{redirectTo:window.location.origin + '/dashboard.html'}
+    options:{redirectTo:window.location.origin + '/' + loginDestination}
   });
   if(error) status(error.message);
 };

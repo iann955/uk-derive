@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK DERIVE | Secure Checkout</title>
+<style>
+:root{color-scheme:dark;--bg:#080b0a;--panel:#111714;--line:#29352e;--green:#b7f34a;--muted:#aab5ad}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#18231b,transparent 45%),var(--bg);color:#f4f7f3;font:15px/1.55 Arial;display:grid;place-items:center;padding:22px}
+main{width:min(100%,470px)}.brand{color:var(--green);font-weight:bold;letter-spacing:3px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:25px}
+.eyebrow{color:#e2c477;font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:27px;margin:10px 0}.muted{color:var(--muted)}
+.price{font-size:34px;color:var(--green);font-weight:bold;margin-top:20px}.usd{color:var(--muted);font-size:13px}
+label{display:block;margin:20px 0 7px;font-weight:bold}input{width:100%;padding:14px;background:#090e0b;color:white;border:1px solid #39483e;border-radius:9px;font-size:16px}
+button,.btn{display:block;width:100%;padding:14px;margin-top:15px;border:0;border-radius:9px;text-align:center;text-decoration:none;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:var(--green);color:#10150c}.secondary{background:#18211b;color:white;border:1px solid var(--line)}
+#status{display:none;padding:13px;margin-top:15px;background:#202b23;border-radius:9px;overflow-wrap:anywhere}#status.show{display:block}
+small{display:block;color:var(--muted);margin-top:18px}.links{display:flex;justify-content:space-between;margin-top:20px}.links a{color:var(--green);font-size:13px}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">UK DERIVE</div>
+<section class="card">
+<div class="eyebrow">SECURE M-PESA CHECKOUT</div>
+<h1 id="planName">Choose your Pro plan</h1>
+<p class="muted">Enter the Safaricom number that should receive your payment prompt.</p>
+<div class="price" id="planPrice">—</div>
+<p class="usd" id="planUsd"></p>
+<div id="authRequired" class="hidden">
+<p class="muted">Log in or create an account to continue. Your selected plan will be kept.</p>
+<a class="btn primary" id="loginBtn">LOG IN</a>
+<a class="btn secondary" id="registerBtn">CREATE ACCOUNT</a>
+</div>
+<form id="paymentForm" class="hidden">
+<label for="phone">Safaricom phone number</label>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712345678" required minlength="9" maxlength="15">
+<button class="primary" id="payBtn">SEND M-PESA PROMPT</button>
+</form>
+<div id="status" role="status" aria-live="polite"></div>
+<small>The server sets the payment amount. Do not pay again while a request is pending. Pro access activates only after payment verification.</small>
+<div class="links"><a href="index.html#pricing">Back to plans</a><a href="dashboard.html">Dashboard</a></div>
+</section>
+</main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://wtxtihogsytstelqseog.supabase.co','sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm');
+const plans={
+ pro_monthly:{name:'PRO MONTHLY',price:'KES 999',usd:'Approximately $7.69 USD / month'},
+ pro_annual:{name:'PRO ANNUAL',price:'KES 9,999',usd:'Approximately $76.98 USD / year'}
+};
+const planKey=new URLSearchParams(location.search).get('plan');
+const plan=plans[planKey];
+const $=id=>document.getElementById(id);
+function status(message){$('status').textContent=message;$('status').classList.add('show');}
+if(!plan){
+ $('planName').textContent='Plan not recognised';
+ $('planPrice').textContent='';$('planUsd').textContent='';
+ status('Return to the pricing section and select a valid Pro plan.');
+}else{
+ $('planName').textContent=plan.name;$('planPrice').textContent=plan.price;$('planUsd').textContent=plan.usd;
+ const next='checkout.html?plan='+planKey;
+ $('loginBtn').href='login.html?next='+encodeURIComponent(next);
+ $('registerBtn').href='register.html?next='+encodeURIComponent(next);
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error)status('Could not check your login session. Refresh or log in again.');
+ else if(session)$('paymentForm').classList.remove('hidden');
+ else $('authRequired').classList.remove('hidden');
+}
+$('paymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!plan)return;
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session){status('Your session has expired. Log in again.');return;}
+ $('payBtn').disabled=true;$('payBtn').textContent='CONTACTING M-PESA…';
+ status('Submitting your payment request. Please wait.');
+ try{
+  const response=await fetch('/api/mpesa/stk-push',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({plan:planKey,phone:$('phone').value.trim()})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(response.ok&&result.success){
+   status(result.message||'M-PESA prompt sent. Check your phone. Do not pay again.');
+   $('paymentForm').classList.add('hidden');
+  }else if(response.status===202||result.pending){
+   status(result.message||'Request may still be processing. Do not retry or pay again yet.');
+   $('paymentForm').classList.add('hidden');
+  }else{
+   status(result.error||result.message||'Payment request was not accepted.');
+   $('payBtn').disabled=false;$('payBtn').textContent='TRY AGAIN';
+  }
+ }catch{
+  status('Payment request outcome is unknown. Do not submit another payment. Contact UK DERIVE support to check the original request.');
+  $('payBtn').disabled=true;
+  $('payBtn').textContent='REQUEST STATUS UNKNOWN';
+ }
+});
+</script>
+</body>
+</html>

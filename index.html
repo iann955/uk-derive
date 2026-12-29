@@ -694,6 +694,26 @@ button {
 }
 
 </style>
+
+<style>
+.ukd-pricing{padding:76px 20px;background:#0b1018;color:#f5f7fb}
+.ukd-pricing-inner{max-width:1100px;margin:auto}
+.ukd-pricing-heading{text-align:center;margin-bottom:34px}
+.ukd-pricing-heading>span{color:#c6a66b;font-size:12px;letter-spacing:2px;font-weight:700}
+.ukd-pricing-heading h2{font-size:clamp(27px,4vw,40px);margin:12px 0}
+.ukd-pricing-heading p,.ukd-price-card p{color:#aab4c3;line-height:1.6}
+.ukd-pricing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ukd-price-card{position:relative;padding:26px;border:1px solid #293344;border-radius:16px;background:#111a27}
+.ukd-price-card h3{font-size:14px;letter-spacing:1px}
+.ukd-price{font-size:clamp(25px,3vw,34px);font-weight:800;margin-top:22px}
+.ukd-usd{font-size:13px;min-height:40px}
+.ukd-price-card .btn{display:inline-block;margin-top:18px;text-decoration:none}
+.ukd-price-featured{border-color:#c6a66b}
+.ukd-price-tag{display:inline-block;color:#11130f;background:#c6a66b;padding:5px 9px;border-radius:5px;font-size:10px;font-weight:800}
+.ukd-price-note{text-align:center;color:#8994a5;font-size:12px;margin-top:22px}
+@media(max-width:760px){.ukd-pricing-grid{grid-template-columns:1fr}.ukd-price-card{padding:22px}}
+</style>
+
 </head>
 
 <body>
@@ -954,6 +974,43 @@ button {
 
 </section>
 
+
+
+<!-- UK DERIVE PRICING -->
+<section id="pricing" class="ukd-pricing">
+  <div class="ukd-pricing-inner">
+    <div class="ukd-pricing-heading">
+      <span>CHOOSE YOUR ACCESS</span>
+      <h2>Simple, transparent pricing</h2>
+      <p>Start free, then upgrade when you need more tools.</p>
+    </div>
+    <div class="ukd-pricing-grid">
+      <article class="ukd-price-card">
+        <h3>FREE DEMO</h3>
+        <div class="ukd-price">KES 0</div>
+        <p class="ukd-usd">$0 USD</p>
+        <p>Explore the platform with demo trading.</p>
+        <a href="register.html" class="btn">Get Started</a>
+      </article>
+      <article class="ukd-price-card ukd-price-featured">
+        <span class="ukd-price-tag">POPULAR</span>
+        <h3>PRO MONTHLY</h3>
+        <div class="ukd-price">KES 999</div>
+        <p class="ukd-usd">Approximately $7.69 USD / month</p>
+        <p>Advanced tools, AI market analysis and trading analytics.</p>
+        <a href="checkout.html?plan=pro_monthly" class="btn">Choose Monthly</a>
+      </article>
+      <article class="ukd-price-card">
+        <h3>PRO ANNUAL</h3>
+        <div class="ukd-price">KES 9,999</div>
+        <p class="ukd-usd">Approximately $76.98 USD / year</p>
+        <p>Pro access for a full year at a discounted price.</p>
+        <a href="checkout.html?plan=pro_annual" class="btn">Choose Annual</a>
+      </article>
+    </div>
+    <p class="ukd-price-note">USD amounts are fixed approximate display prices. Payment availability and currency conversion depend on the payment provider.</p>
+  </div>
+</section>
 
 <!-- CALL TO ACTION -->
 
