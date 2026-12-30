@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Exchange | UK DERIVE</title>
+<style>
+:root{--green:#00a85a;--ink:#172033;--muted:#718096;--line:#e5ebe7}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f7;color:var(--ink);font-family:Arial,sans-serif}
+a{text-decoration:none;color:inherit}
+header{height:65px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}.logo span{color:#e53945}
+.demo{font-size:10px;font-weight:800;color:#008c4c;background:#e8f8ef;padding:8px 11px;border-radius:20px}
+main{max-width:1000px;margin:auto;padding:25px 18px 110px}
+.notice{background:#fff8e8;border:1px solid #efdfb9;color:#765b23;border-radius:10px;padding:13px;font-size:12px;line-height:1.5;margin-bottom:20px}
+h1{font-size:25px;margin:0 0 7px}.intro{color:var(--muted);font-size:13px;margin:0 0 22px}
+.wallet{background:linear-gradient(115deg,#102b20,#075b38);color:white;border-radius:16px;padding:23px;margin-bottom:20px}
+.wallet small{color:#b7e6cb;font-size:11px;font-weight:700;letter-spacing:.7px}
+.wallet strong{display:block;font-size:32px;margin:10px 0}
+.wallet p{font-size:12px;color:#c7e5d2;margin:0}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:17px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 16px #17203308}
+.panel h2{font-size:17px;margin:0 0 17px}
+label{display:block;font-size:11px;font-weight:800;color:#65736a;margin:13px 0 7px}
+input,select{width:100%;height:48px;border:1px solid #dce5df;border-radius:9px;background:#fff;color:var(--ink);padding:0 12px;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+.currency-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swap{display:block;margin:10px auto;border:1px solid #dce5df;background:#f2fbf5;color:var(--green);border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
+.result{background:#f2fbf5;border:1px solid #d4efdf;border-radius:10px;padding:15px;margin-top:16px}
+.result small{font-size:11px;color:#64766a}
+.result strong{display:block;font-size:25px;color:#008c4c;margin-top:6px;overflow-wrap:anywhere}
+.rate{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
+.primary{width:100%;border:0;border-radius:9px;background:var(--green);color:white;font-weight:800;font-size:14px;padding:15px;cursor:pointer;margin-top:16px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{border:1px solid var(--line);background:white;border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer}
+.asset-list{display:grid;gap:10px}
+.asset{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1ee;padding:10px 0;gap:10px}
+.asset:last-child{border:0}.asset b{font-size:13px}.asset small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.asset strong{font-size:13px;text-align:right;overflow-wrap:anywhere}
+.history{margin-top:18px}
+.empty{font-size:13px;color:var(--muted);padding:12px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:12px 7px;border-bottom:1px solid #edf1ee}
+th{color:var(--muted);font-size:10px}
+.positive{color:#008c4c;font-weight:700}
+.rate-status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.rate-status span{font-size:11px;color:var(--muted)}
+.refresh{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.receipt{margin-top:18px;border:1px solid #ccebd8;background:#f4fcf7;border-radius:12px;padding:16px}
+.receipt h3{margin:0 0 12px;font-size:16px;color:#087b43}
+.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #dcefe3;font-size:12px}
+.receipt-line:last-child{border:0}.receipt-line span{color:var(--muted)}.receipt-line strong{text-align:right;overflow-wrap:anywhere}
+.receipt-ref{font-size:11px;color:#087b43;margin-top:12px;overflow-wrap:anywhere}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:11px 3px calc(11px + env(safe-area-inset-bottom));z-index:8}
+.bottom a{font-size:10px;color:#687385;text-align:center;line-height:1.5}
+.bottom a.active{color:var(--green);font-weight:900}
+@media(max-width:700px){
+header{height:60px;padding:0 15px}.logo{font-size:19px}
+main{padding:19px 13px 110px}h1{font-size:22px}
+.grid{grid-template-columns:1fr}.wallet{padding:20px}.wallet strong{font-size:29px}
+.panel{padding:16px}.bottom a{font-size:9px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="dashboard.html">UK <span>DERIVE</span></a>
+<span class="demo">DEMO EXCHANGE</span>
+</header>
+<main>
+<div class="notice">DEMO ENVIRONMENT ONLY. Rates are indicative and may be delayed or unavailable. Fallback practice rates are used when providers cannot be reached. No real money, deposits or withdrawals are involved.</div>
+<h1>Currency Exchange</h1>
+<p class="intro">Convert demo currencies and digital assets in your practice wallet.</p>
+
+<section class="wallet">
+<small>YOUR DEMO EXCHANGE WALLET</small>
+<strong id="totalValue">$10,000.00</strong>
+<p>Estimated wallet value · Separate from your trading account</p>
+</section>
+
+<div class="grid">
+<section class="panel">
+<h2>Convert assets</h2>
+<label for="amount">AMOUNT TO EXCHANGE</label>
+<input id="amount" type="number" min="0.00000001" step="any" value="100" placeholder="Enter amount">
+<div class="currency-row">
+<div><label for="from">FROM</label><select id="from"></select></div>
+<div><label for="to">TO</label><select id="to"></select></div>
+</div>
+<button class="swap" id="swap" type="button" aria-label="Swap currencies">⇄</button>
+<div class="result">
+<small>YOU WILL RECEIVE (ESTIMATE)</small>
+<strong id="converted">12,900.00 KES</strong>
+<div class="rate" id="rate">Loading indicative exchange rate...</div>
+</div>
+<div class="rate-status">
+<span id="rateStatus">Checking rate providers...</span>
+<button class="refresh" id="refreshRates" type="button">Refresh rates</button>
+</div>
+<button class="primary" id="exchangeBtn" type="button">Confirm demo exchange</button>
+<p class="rate">Only your demo wallet is updated. You must have enough of the selected asset. Rates are estimates, not guaranteed execution prices.</p>
+<div id="receipt" class="receipt" hidden aria-live="polite">
+<h3>Exchange receipt</h3>
+<div id="receiptDetails"></div>
+<div class="receipt-ref" id="receiptRef"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Wallet balances</h2>
+<div class="asset-list" id="balances"></div>
+<button class="secondary" id="resetWallet" type="button">Reset demo wallet</button>
+<p class="rate">Reset restores the original $10,000 USD demo balance and clears this wallet's exchange history.</p>
+</section>
+</div>
+
+<section class="panel history">
+<h2>Exchange history</h2>
+<div id="history" class="empty">No exchanges yet. Your completed demo exchanges will appear here.</div>
+</section>
+</main>
+
+<nav class="bottom">
+<a href="dashboard.html">⌂<br>Home</a>
+<a href="trade.html">▥<br>Trade</a>
+<a href="dashboard.html#dashboardMarkets">📊<br>Markets</a>
+<a class="active" href="exchange.html">⇄<br>Exchange</a>
+<a href="dashboard.html#products">▤<br>Options</a>
+<a href="dashboard.html#products">▣<br>Portfolio</a>
+</nav>
+
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase=createClient(
+'https://wtxtihogsytstelqseog.supabase.co',
+'sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm'
+);
+
+const {data,error}=await supabase.auth.getUser();
+if(error||!data.user){
+ window.location.replace('login.html');
+}else if(!data.user.email_confirmed_at){
+ document.body.innerHTML='<main style="max-width:500px;margin:15vh auto;padding:25px;font-family:Arial;text-align:center"><h2>Email verification required</h2><p>Please verify your email before using Exchange.</p><a href="register.html">Return to registration</a></main>';
+}else{
+const $=id=>document.getElementById(id);
+const KEY='ukderive_exchange_demo_v1_'+data.user.id;
+
+const assets={
+ USD:{name:'US Dollar',rate:1,digits:2},
+ KES:{name:'Kenyan Shilling',rate:129,digits:2},
+ EUR:{name:'Euro',rate:.92,digits:2},
+ GBP:{name:'British Pound',rate:.79,digits:2},
+ USDT:{name:'Tether',rate:1,digits:4},
+ BTC:{name:'Bitcoin',rate:.000015,digits:8},
+ ETH:{name:'Ethereum',rate:.00045,digits:6}
+};
+const initial={USD:10000,KES:0,EUR:0,GBP:0,USDT:0,BTC:0,ETH:0};
+let state;
+let rateUpdatedAt=null;
+let ratesRefreshing=false;
+
+function cleanState(saved){
+ const clean={balances:{...initial},history:[]};
+ if(!saved||typeof saved!=='object')return clean;
+ for(const code of Object.keys(assets)){
+  const value=saved.balances?.[code];
+  clean.balances[code]=typeof value==='number'&&Number.isFinite(value)&&value>=0?value:0;
+ }
+ if(Array.isArray(saved.history)){
+  clean.history=saved.history.filter(x=>x&&typeof x==='object').slice(0,100);
+ }
+ return clean;
+}
+try{state=cleanState(JSON.parse(localStorage.getItem(KEY)))}catch(e){state=cleanState(null)}
+
+function fmt(n,code){
+ const digits=assets[code].digits;
+ return Number(n).toLocaleString('en-US',{
+  minimumFractionDigits:Math.min(2,digits),
+  maximumFractionDigits:digits
+ })+' '+code;
+}
+function usdValue(){
+ return Object.keys(assets).reduce((sum,code)=>sum+state.balances[code]/assets[code].rate,0);
+}
+function quote(){
+ const amount=Number($('amount').value);
+ const from=$('from').value,to=$('to').value;
+ if(!Number.isFinite(amount)||amount<=0||!assets[from]||!assets[to])return 0;
+ return amount/assets[from].rate*assets[to].rate;
+}
+function makeRef(){
+ return 'UKD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+}
+function persist(next){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(next));
+  state=next;
+  render();
+  return true;
+ }catch(e){
+  alert('Could not save this wallet change on this device. Your previous wallet has been kept.');
+  return false;
+ }
+}
+function updateQuote(){
+ const from=$('from').value,to=$('to').value;
+ const amount=Number($('amount').value);
+ const result=quote();
+ $('converted').textContent=fmt(result,to);
+ $('rate').textContent='Indicative rate: 1 '+from+' = '+fmt(assets[to].rate/assets[from].rate,to)+'. Estimates only.';
+ const enough=Number.isFinite(amount)&&amount>0&&amount<=state.balances[from]+1e-12;
+ const disabled=from===to||!enough||!Number.isFinite(result)||result<=0;
+ $('exchangeBtn').disabled=disabled;
+}
+function addLine(parent,label,value){
+ const line=document.createElement('div');
+ line.className='receipt-line';
+ const left=document.createElement('span');
+ left.textContent=label;
+ const right=document.createElement('strong');
+ right.textContent=value;
+ line.append(left,right);
+ parent.appendChild(line);
+}
+function showReceipt(item){
+ $('receipt').hidden=false;
+ const details=$('receiptDetails');
+ details.replaceChildren();
+ addLine(details,'Date',item.date);
+ addLine(details,'You exchanged',item.fromAmount);
+ addLine(details,'You received',item.toAmount);
+ addLine(details,'Indicative rate','1 '+item.from+' = '+fmt(item.rate,item.to));
+ $('receiptRef').textContent='Transaction reference: '+item.id;
+}
+function render(){
+ $('totalValue').textContent='$'+usdValue().toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const list=$('balances');
+ list.replaceChildren();
+ for(const code of Object.keys(assets)){
+  const row=document.createElement('div');
+  row.className='asset';
+  const left=document.createElement('div');
+  const name=document.createElement('b');
+  name.textContent=code;
+  const desc=document.createElement('small');
+  desc.textContent=assets[code].name;
+  left.append(name,desc);
+  const amount=document.createElement('strong');
+  amount.textContent=fmt(state.balances[code],code);
+  row.append(left,amount);
+  list.appendChild(row);
+ }
+ const history=$('history');
+ history.replaceChildren();
+ if(!state.history.length){
+  history.className='empty';
+  history.textContent='No exchanges yet. Your completed demo exchanges will appear here.';
+ }else{
+  history.className='';
+  const table=document.createElement('table');
+  const head=document.createElement('thead');
+  const header=document.createElement('tr');
+  ['DATE','FROM','TO','STATUS'].forEach(label=>{
+   const th=document.createElement('th');
+   th.textContent=label;
+   header.appendChild(th);
+  });
+  head.appendChild(header);
+  const body=document.createElement('tbody');
+  state.history.slice(0,30).forEach(item=>{
+   const tr=document.createElement('tr');
+   [item.date,item.fromAmount,item.toAmount,'Completed'].forEach((value,index)=>{
+    const td=document.createElement('td');
+    td.textContent=String(value??'');
+    if(index===3)td.className='positive';
+    tr.appendChild(td);
+   });
+   body.appendChild(tr);
+  });
+  table.append(head,body);
+  history.appendChild(table);
+ }
+ updateQuote();
+}
+async function refreshRates(){
+ if(ratesRefreshing)return;
+ ratesRefreshing=true;
+ $('refreshRates').disabled=true;
+ $('rateStatus').textContent='Refreshing indicative rates...';
+ let updated=0;
+ const results=await Promise.allSettled([
+  fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(r=>{
+   if(!r.ok)throw new Error('Currency rate request failed');
+   return r.json();
+  }),
+  fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd',{cache:'no-store'}).then(r=>{
+   if(!r.ok)throw new Error('Crypto rate request failed');
+   return r.json();
+  })
+ ]);
+ const fiat=results[0];
+ if(fiat.status==='fulfilled'&&fiat.value.result==='success'){
+  const rates=fiat.value.rates||{};
+  for(const code of ['KES','EUR','GBP']){
+   const value=Number(rates[code]);
+   if(Number.isFinite(value)&&value>0){
+    assets[code].rate=value;
+    updated++;
+   }
+  }
+ }
+ const crypto=results[1];
+ if(crypto.status==='fulfilled'){
+  const btc=Number(crypto.value.bitcoin?.usd);
+  const eth=Number(crypto.value.ethereum?.usd);
+  if(btc>0&&Number.isFinite(btc)){assets.BTC.rate=1/btc;updated++}
+  if(eth>0&&Number.isFinite(eth)){assets.ETH.rate=1/eth;updated++}
+ }
+ if(updated>0){
+  rateUpdatedAt=new Date();
+  $('rateStatus').textContent='Indicative rates refreshed: '+rateUpdatedAt.toLocaleTimeString()+' · '+updated+' assets updated';
+ }else{
+  $('rateStatus').textContent='Live rates unavailable. Showing fallback practice rates.';
+ }
+ updateQuote();
+ ratesRefreshing=false;
+ $('refreshRates').disabled=false;
+}
+for(const code of Object.keys(assets)){
+ $('from').add(new Option(code+' · '+assets[code].name,code));
+ $('to').add(new Option(code+' · '+assets[code].name,code));
+}
+$('from').value='USD';
+$('to').value='KES';
+$('amount').addEventListener('input',updateQuote);
+$('from').addEventListener('change',updateQuote);
+$('to').addEventListener('change',updateQuote);
+$('swap').addEventListener('click',()=>{
+ const old=$('from').value;
+ $('from').value=$('to').value;
+ $('to').value=old;
+ updateQuote();
+});
+$('refreshRates').addEventListener('click',refreshRates);
+
+$('exchangeBtn').addEventListener('click',()=>{
+ const amount=Number($('amount').value);
+ const from=$('from').value,to=$('to').value;
+ const received=quote();
+ if(!Number.isFinite(amount)||amount<=0||from===to||!Number.isFinite(received)||received<=0){
+  alert('Enter a valid amount and select two different assets.');
+  return;
+ }
+ if(amount>state.balances[from]+1e-12){
+  alert('Insufficient '+from+' demo balance. Available: '+fmt(state.balances[from],from));
+  return;
+ }
+ const rate=assets[to].rate/assets[from].rate;
+ const summary='Confirm this simulated exchange?\n\nYou exchange: '+fmt(amount,from)+'\nYou receive: '+fmt(received,to)+'\nIndicative rate: 1 '+from+' = '+fmt(rate,to)+'\n\nNo real money will be moved.';
+ if(!confirm(summary))return;
+
+ $('exchangeBtn').disabled=true;
+ const next=cleanState(state);
+ next.balances[from]=Math.max(0,next.balances[from]-amount);
+ next.balances[to]+=received;
+ const item={
+  id:makeRef(),
+  date:new Date().toLocaleString(),
+  from,
+  to,
+  fromAmount:fmt(amount,from),
+  toAmount:fmt(received,to),
+  rate
+ };
+ next.history.unshift(item);
+ next.history=next.history.slice(0,100);
+ if(persist(next)){
+  showReceipt(item);
+  alert('Demo exchange completed. Receipt reference: '+item.id);
+ }
+ updateQuote();
+});
+
+$('resetWallet').addEventListener('click',()=>{
+ if(!confirm('Reset your Exchange demo wallet to the original $10,000 and clear exchange history?'))return;
+ if(persist(cleanState(null))){
+  $('receipt').hidden=true;
+  alert('Your Exchange demo wallet has been reset.');
+ }
+});
+render();
+refreshRates();
+setInterval(refreshRates,60000);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)refreshRates();
+});
+}
+</script>
+</body>
+</html>

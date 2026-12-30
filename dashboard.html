@@ -905,7 +905,7 @@ document.addEventListener('DOMContentLoaded', function () {
  <a class="active" href="#home" data-dashboard-view="home">⌂<br>Home</a>
  <a href="trade.html">▥<br>Trade</a>
  <a href="#dashboardMarkets" data-dashboard-view="markets">📊<br>Markets</a>
- <a href="#products">⇄<br>Exchange</a>
+ <a href="exchange.html">⇄<br>Exchange</a>
  <a href="#products">▤<br>Options</a>
  <a href="#products">▣<br>Portfolio</a>
 </nav>
@@ -988,6 +988,10 @@ document.getElementById('realTab').addEventListener('click',()=>{
 
 document.querySelectorAll('[data-product]').forEach(button=>{
  button.addEventListener('click',()=>{
+  if(button.dataset.product==='Exchange'){
+   window.location.href='exchange.html';
+   return;
+  }
   document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
   button.classList.add('selected');
   document.getElementById('selection').textContent='Selected: '+button.dataset.product+'. Trading features for this section will be connected next.';
