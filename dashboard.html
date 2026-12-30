@@ -906,7 +906,7 @@ document.addEventListener('DOMContentLoaded', function () {
  <a href="trade.html">▥<br>Trade</a>
  <a href="#dashboardMarkets" data-dashboard-view="markets">📊<br>Markets</a>
  <a href="exchange.html">⇄<br>Exchange</a>
- <a href="#products">▤<br>Options</a>
+ <a href="options.html">▤<br>Options</a>
  <a href="#products">▣<br>Portfolio</a>
 </nav>
 
@@ -992,6 +992,10 @@ document.querySelectorAll('[data-product]').forEach(button=>{
    window.location.href='exchange.html';
    return;
   }
+        if(button.dataset.product==='Options'){
+          window.location.href='options.html';
+          return;
+        }
   document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
   button.classList.add('selected');
   document.getElementById('selection').textContent='Selected: '+button.dataset.product+'. Trading features for this section will be connected next.';

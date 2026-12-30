@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0a">
+<title>Options | UK DERIVE</title>
+<style>
+:root{--bg:#080b0a;--panel:#111715;--panel2:#171f1b;--line:#26332c;--green:#b7ff45;--muted:#91a096;--red:#ff6464;--white:#f4f7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0c100e;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;letter-spacing:1.5px}.logo span{color:var(--green)}
+header a{color:var(--green);text-decoration:none;font-size:13px}
+main{max-width:1150px;margin:auto;padding:20px 15px 95px}
+h1{font-size:25px;margin:8px 0}.sub{color:var(--muted);font-size:13px;line-height:1.5}
+.notice{margin:16px 0;padding:12px 14px;border:1px solid #65552b;background:#211d10;color:#f4d98a;border-radius:10px;font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 15px}
+.pricebox{background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:17px;margin-bottom:15px}
+.marketrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-size:29px;font-weight:800;color:var(--green);margin-top:8px;overflow-wrap:anywhere}
+.small{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;color:#b9c5bd;margin:13px 0 7px}
+select,input{width:100%;background:#0a100d;border:1px solid #344239;border-radius:8px;padding:12px;color:white;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.tradebtn{border:0;border-radius:9px;padding:15px 8px;font-size:14px;font-weight:800;cursor:pointer}
+.up{background:var(--green);color:#10160b}.down{background:#ff6464;color:#210909}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--panel2);padding:12px;border-radius:9px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.stat strong{font-size:17px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 12px}
+.tab{background:var(--panel2);color:#b8c5bc;border:1px solid var(--line);border-radius:8px;padding:10px 13px;white-space:nowrap;cursor:pointer}
+.tab.active{border-color:var(--green);color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:11px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}
+.good{color:var(--green)}.bad{color:var(--red)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0d120f;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bottom a{color:#aab7ae;text-decoration:none;text-align:center;font-size:11px;line-height:1.6}
+.bottom a.current{color:var(--green)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#message{font-size:12px;min-height:18px;margin-top:10px;color:var(--green)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}main{padding:16px 12px 100px}}
+@media(max-width:360px){.stats{grid-template-columns:1fr 1fr}.price{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">UK <span>DERIVE</span></div>
+ <a href="dashboard.html">← Dashboard</a>
+</header>
+<main>
+ <h1>Options Trading</h1>
+ <div class="sub">Explore different contract types in the UK DERIVE simulated trading environment.</div>
+
+ <div class="notice"><b>DEMO MODE ONLY:</b> Prices and contract outcomes on this page are simulated. No real trades are placed, and no broker or Deriv account is connected. Demo balance is separate from the Trade page.</div>
+
+ <div class="stats">
+  <div class="stat"><small>OPTIONS DEMO BALANCE</small><strong id="balance">$10,000.00</strong></div>
+  <div class="stat"><small>NET PROFIT / LOSS</small><strong id="net">$0.00</strong></div>
+  <div class="stat"><small>CONTRACTS SETTLED</small><strong id="total">0</strong></div>
+ </div>
+
+ <div class="grid">
+  <section class="panel">
+   <h2>Market & Contract</h2>
+   <div class="pricebox">
+    <div class="marketrow"><span id="marketName">EUR/USD</span><span class="small" id="tickLabel">SIMULATED LIVE TICKS</span></div>
+    <div class="price" id="price">1.08500</div>
+    <div class="small">Last digit: <b id="lastDigit">0</b> · Tick <b id="tickCount">0</b></div>
+   </div>
+
+   <label for="market">Market</label>
+   <select id="market">
+    <option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option>
+    <option>Volatility 10</option><option>Volatility 25</option><option>Volatility 50</option>
+    <option>Volatility 75</option><option>Volatility 100</option>
+    <option>Gold (XAU/USD)</option><option>Bitcoin (BTC/USD)</option>
+   </select>
+
+   <label for="contract">Contract type</label>
+   <select id="contract">
+    <option value="RISE_FALL">Rise / Fall</option>
+    <option value="OVER_UNDER">Over / Under</option>
+    <option value="HIGHER_LOWER">Higher / Lower</option>
+    <option value="TOUCH">Touch / No Touch</option>
+    <option value="MATCH_DIFF">Matches / Differs</option>
+    <option value="EVEN_ODD">Even / Odd</option>
+   </select>
+
+   <div class="row">
+    <div><label for="stake">Stake (USD)</label><input id="stake" type="number" min="1" max="10000" step="0.01" value="10"></div>
+    <div><label for="duration">Duration (ticks)</label>
+     <select id="duration"><option>5</option><option>10</option><option>25</option><option>50</option><option>100</option></select>
+    </div>
+   </div>
+
+   <div class="row">
+    <div><label for="payout">Illustrative payout</label>
+     <select id="payout"><option value="70">70%</option><option value="80" selected>80%</option><option value="90">90%</option></select>
+    </div>
+    <div><label for="digit">Prediction digit</label>
+     <select id="digit"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+    </div>
+   </div>
+
+   <label for="barrier">Target price barrier (Higher/Lower and Touch contracts)</label>
+   <input id="barrier" type="number" step="any" placeholder="Enter target price">
+
+   <div class="actions">
+    <button class="tradebtn up" id="upBtn">RISE / HIGHER / TOUCH</button>
+    <button class="tradebtn down" id="downBtn">FALL / LOWER / NO TOUCH</button>
+   </div>
+   <div id="message"></div>
+   <p class="small">For digit contracts, the selected digit is used as your prediction. For barrier contracts, enter a target price. The payout is an illustrative demo setting, not a live broker quote.</p>
+  </section>
+
+  <section class="panel">
+   <h2>Open contracts</h2>
+   <div id="openList" class="empty">No open contracts yet.</div>
+   <h2 style="margin-top:24px">How it works</h2>
+   <p class="sub"><b>Rise / Fall:</b> Predict whether the final price is above or below entry.</p>
+   <p class="sub"><b>Over / Under:</b> Predict whether the final digit is above or below your selected digit.</p>
+   <p class="sub"><b>Higher / Lower:</b> Predict whether the final price finishes above or below your target.</p>
+   <p class="sub"><b>Touch / No Touch:</b> Predict whether price reaches your target before expiry.</p>
+   <p class="sub"><b>Matches / Differs:</b> Predict whether the final digit matches your selected digit.</p>
+   <p class="sub"><b>Even / Odd:</b> Predict whether the final digit is even or odd.</p>
+  </section>
+ </div>
+
+ <div class="tabs">
+  <button class="tab active" data-tab="history">Contract history</button>
+ </div>
+ <section class="panel">
+  <h2>Settled contracts</h2>
+  <div id="historyList" class="empty">No settled contracts yet.</div>
+ </section>
+</main>
+
+<nav class="bottom">
+ <a href="dashboard.html">⌂<br>Home</a>
+ <a href="trade.html">⌁<br>Trade</a>
+ <a class="current" href="options.html">▤<br>Options</a>
+ <a href="exchange.html">⇄<br>Exchange</a>
+</nav>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL='https://wtxtihogsytstelqseog.supabase.co';
+const SUPABASE_KEY='sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+const markets={
+ 'EUR/USD':{price:1.08500,step:.00018,digits:5},
+ 'GBP/USD':{price:1.27000,step:.00022,digits:5},
+ 'USD/JPY':{price:149.500,step:.025,digits:3},
+ 'Volatility 10':{price:1000,step:1.8,digits:2},
+ 'Volatility 25':{price:2500,step:4,digits:2},
+ 'Volatility 50':{price:5000,step:8,digits:2},
+ 'Volatility 75':{price:7500,step:13,digits:2},
+ 'Volatility 100':{price:10000,step:18,digits:2},
+ 'Gold (XAU/USD)':{price:2650,step:1.2,digits:2},
+ 'Bitcoin (BTC/USD)':{price:95000,step:45,digits:2}
+};
+
+let user=null,storageKey='',state=null,tick=0,market=$('market').value;
+let marketPrices=Object.fromEntries(Object.entries(markets).map(([name,cfg])=>[name,cfg.price]));
+let currentPrice=marketPrices[market];
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const formatPrice=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:markets[market].digits,maximumFractionDigits:markets[market].digits});
+function digitOf(price){
+ const digits=Number(price).toFixed(markets[market].digits).replace(/\D/g,'');
+ return Number(digits.slice(-1));
+}
+function save(){if(storageKey&&state)localStorage.setItem(storageKey,JSON.stringify(state))}
+function showMessage(message,bad=false){$('message').textContent=message;$('message').style.color=bad?'#ff7777':'#b7ff45'}
+function render(){
+ $('balance').textContent=money(state.balance);
+ $('net').textContent=money(state.net);
+ $('net').className=state.net>=0?'good':'bad';
+ $('total').textContent=state.history.length;
+ $('price').textContent=formatPrice(currentPrice);
+ $('marketName').textContent=market;
+ $('lastDigit').textContent=digitOf(currentPrice);
+ $('tickCount').textContent=tick;
+
+ if(!state.open.length){$('openList').innerHTML='<div class="empty">No open contracts yet.</div>'}
+ else{
+  $('openList').innerHTML='<table><thead><tr><th>Contract</th><th>Stake</th><th>Expires</th></tr></thead><tbody>'+
+  state.open.map(t=>`<tr><td>${t.type.replace('_',' / ')}<br><span class="small">${t.direction} · ${t.market}</span></td><td>${money(t.stake)}</td><td>${t.remaining} ticks</td></tr>`).join('')+'</tbody></table>';
+ }
+ if(!state.history.length){$('historyList').innerHTML='<div class="empty">No settled contracts yet.</div>'}
+ else{
+  $('historyList').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Market / Contract</th><th>Prediction</th><th>Stake</th><th>Result</th><th>P/L</th></tr></thead><tbody>'+
+  state.history.slice(0,40).map(t=>`<tr><td>${t.market}<br><span class="small">${t.type.replace('_',' / ')}</span></td><td>${t.direction}</td><td>${money(t.stake)}</td><td class="${t.won?'good':'bad'}">${t.won?'WON':'LOST'}</td><td class="${t.profit>=0?'good':'bad'}">${money(t.profit)}</td></tr>`).join('')+'</tbody></table></div>';
+ }
+}
+function lastDigit(price,marketName){
+ const d=markets[marketName].digits;
+ return Number(Number(price).toFixed(d).replace(/\D/g,'').slice(-1));
+}
+function settle(contract){
+ const final=marketPrices[contract.market];
+ const finalDigit=lastDigit(final,contract.market);
+ let won=false;
+ switch(contract.type){
+  case 'RISE_FALL':
+   won=contract.direction==='RISE'?final>contract.entry:final<contract.entry;
+   break;
+  case 'OVER_UNDER':
+   won=contract.direction==='OVER'?finalDigit>contract.digit:finalDigit<contract.digit;
+   break;
+  case 'HIGHER_LOWER':
+   won=contract.direction==='HIGHER'?final>contract.barrier:final<contract.barrier;
+   break;
+  case 'TOUCH':
+   won=contract.direction==='TOUCH'?contract.touched:!contract.touched;
+   break;
+  case 'MATCH_DIFF':
+   won=contract.direction==='MATCH'?finalDigit===contract.digit:finalDigit!==contract.digit;
+   break;
+  case 'EVEN_ODD':
+   won=contract.direction==='EVEN'?finalDigit%2===0:finalDigit%2===1;
+   break;
+ }
+ const profit=won?contract.stake*contract.payout/100:-contract.stake;
+ state.balance+=won?contract.stake+profit:0;
+ state.net+=profit;
+ state.history.unshift({...contract,won,profit,exit:final,finalDigit,settledAt:Date.now()});
+}
+function advance(){
+ tick++;
+ for(const [name,cfg] of Object.entries(markets)){
+  marketPrices[name]=Math.max(cfg.price*.1,marketPrices[name]+(Math.random()-.5)*cfg.step*2);
+ }
+ currentPrice=marketPrices[market];
+ for(let i=state.open.length-1;i>=0;i--){
+  const c=state.open[i];
+  const contractPrice=marketPrices[c.market];
+  if(c.type==='TOUCH'){
+   const hit=c.direction==='TOUCH'?contractPrice>=c.barrier:contractPrice<=c.barrier;
+   if(hit)c.touched=true;
+  }
+  c.remaining--;
+  if(c.remaining<=0){settle(c);state.open.splice(i,1)}
+ }
+ save();render();
+}
+function defaultBarrier(type,direction){
+ const cfg=markets[market],distance=cfg.step*5;
+ if(type==='HIGHER_LOWER')return currentPrice+(direction==='HIGHER'?distance:-distance);
+ return currentPrice+(direction==='TOUCH'?distance:-distance);
+}
+function place(direction){
+ const type=$('contract').value;
+ const stake=Number($('stake').value);
+ const duration=Number($('duration').value);
+ const payout=Number($('payout').value);
+ const digit=Number($('digit').value);
+ if(!Number.isFinite(stake)||stake<1||stake>10000){showMessage('Enter a stake between $1 and $10,000.',true);return}
+ if(stake>state.balance){showMessage('Insufficient Options demo balance.',true);return}
+ let barrier=null;
+ if(type==='HIGHER_LOWER'||type==='TOUCH'){
+  barrier=Number($('barrier').value);
+  if(!Number.isFinite(barrier)||barrier<=0){showMessage('Enter a valid target price barrier.',true);return}
+  if(type==='HIGHER_LOWER'&&direction==='HIGHER'&&barrier<=currentPrice){showMessage('For Higher, target must be above current price.',true);return}
+  if(type==='HIGHER_LOWER'&&direction==='LOWER'&&barrier>=currentPrice){showMessage('For Lower, target must be below current price.',true);return}
+  if(type==='TOUCH'&&direction==='TOUCH'&&barrier<=currentPrice){showMessage('For Touch, target must be above current price.',true);return}
+  if(type==='TOUCH'&&direction==='NO TOUCH'&&barrier>=currentPrice){showMessage('For No Touch, target must be below current price.',true);return}
+ }
+ state.balance-=stake;
+ state.open.push({
+  id:Date.now()+Math.random(),market,type,direction,stake,duration,
+  remaining:duration,payout,digit,barrier,entry:currentPrice,
+  entryTick:tick,touched:false,createdAt:Date.now()
+ });
+ save();render();showMessage('Demo contract opened. No real trade was placed.');
+}
+function updateControls(){
+ const type=$('contract').value;
+ $('digit').disabled=!(type==='OVER_UNDER'||type==='MATCH_DIFF');
+ $('barrier').disabled=!(type==='HIGHER_LOWER'||type==='TOUCH');
+ $('barrier').placeholder=type==='HIGHER_LOWER'||type==='TOUCH'?'Enter target price':'Not required for this contract';
+ if(type==='RISE_FALL'){$('upBtn').textContent='RISE';$('downBtn').textContent='FALL'}
+ if(type==='OVER_UNDER'){$('upBtn').textContent='OVER';$('downBtn').textContent='UNDER'}
+ if(type==='HIGHER_LOWER'){$('upBtn').textContent='HIGHER';$('downBtn').textContent='LOWER'}
+ if(type==='TOUCH'){$('upBtn').textContent='TOUCH';$('downBtn').textContent='NO TOUCH'}
+ if(type==='MATCH_DIFF'){$('upBtn').textContent='MATCHES';$('downBtn').textContent='DIFFERS'}
+ if(type==='EVEN_ODD'){$('upBtn').textContent='EVEN';$('downBtn').textContent='ODD'}
+}
+$('market').addEventListener('change',()=>{
+ market=$('market').value;currentPrice=marketPrices[market];
+ $('barrier').value='';render();
+});
+$('contract').addEventListener('change',updateControls);
+$('upBtn').addEventListener('click',()=>place(({RISE_FALL:'RISE',OVER_UNDER:'OVER',HIGHER_LOWER:'HIGHER',TOUCH:'TOUCH',MATCH_DIFF:'MATCH',EVEN_ODD:'EVEN'})[$('contract').value]));
+$('downBtn').addEventListener('click',()=>place(({RISE_FALL:'FALL',OVER_UNDER:'UNDER',HIGHER_LOWER:'LOWER',TOUCH:'NO TOUCH',MATCH_DIFF:'DIFFER',EVEN_ODD:'ODD'})[$('contract').value]));
+$('barrier').addEventListener('focus',()=>{
+ const type=$('contract').value;
+ if((type==='HIGHER_LOWER'||type==='TOUCH')&&!$('barrier').value){
+  const direction=type==='TOUCH'?'TOUCH':'HIGHER';
+  $('barrier').value=defaultBarrier(type,direction).toFixed(markets[market].digits);
+ }
+});
+
+async function start(){
+ try{
+  const {data,error}=await supabase.auth.getUser();
+  if(error||!data.user){location.replace('index.html#login');return}
+  user=data.user;
+  if(!user.email_confirmed_at){document.body.innerHTML='<main><h1>Email verification required</h1><p class="sub">Please verify your email address before accessing Options.</p><a href="index.html#login" style="color:#b7ff45">Return to login</a></main>';return}
+  storageKey='ukderive_options_demo_v1_'+user.id;
+  try{state=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){state=null}
+  if(!state||typeof state.balance!=='number'||!Array.isArray(state.open)||!Array.isArray(state.history)){
+   state={balance:10000,net:0,open:[],history:[]};save();
+  }
+  updateControls();render();
+  setInterval(advance,1000);
+ }catch(error){
+  document.body.innerHTML='<main><h1>Unable to load Options</h1><p class="sub">Check your internet connection and sign in again.</p><a href="index.html#login" style="color:#b7ff45">Back to login</a></main>';
+ }
+}
+start();
+</script>
+</body>
+</html>
