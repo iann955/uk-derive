@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio | UK DERIVE</title>
+<style>
+:root{--bg:#080d12;--panel:#101923;--panel2:#0c141c;--line:#1d303b;--green:#b7ff45;--muted:#8da0ad;--white:#f2f7fa;--red:#ff6575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif;padding-bottom:90px}
+header{padding:22px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#0b1219;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--green)}
+.header-right{font-size:12px;color:var(--muted);text-align:right}
+main{max-width:1120px;margin:auto;padding:25px 18px}
+.eyebrow{font-size:11px;color:var(--green);letter-spacing:2px;font-weight:800}
+h1{font-size:clamp(27px,5vw,39px);margin:9px 0 7px}
+.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:24px}
+.card{background:linear-gradient(145deg,#14212b,#0d151d);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
+.card small{color:var(--muted);font-size:11px}
+.value{font-size:clamp(20px,3vw,27px);font-weight:850;margin:10px 0 5px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}
+.section{margin-top:29px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+h2{font-size:18px;margin:0}.tag{font-size:10px;border:1px solid #31502a;color:var(--green);padding:5px 8px;border-radius:20px}
+.accounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.account{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.account h3{font-size:14px;margin:0 0 13px}.account .value{font-size:23px}
+.meta{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;font-size:11px;color:var(--muted)}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;min-width:520px;font-size:12px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+tr:last-child td{border-bottom:0}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+.wallet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wallet{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.wallet strong{display:block;font-size:12px;margin-bottom:8px}.wallet span{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.note{margin-top:20px;padding:14px;border:1px solid #30422a;background:#111a13;border-radius:12px;color:#b7c6b0;font-size:11px;line-height:1.6}
+.error{color:var(--red)}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0b1219;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+nav.bottom a{color:var(--muted);text-decoration:none;text-align:center;font-size:10px;line-height:1.6;flex:1}
+nav.bottom a.active{color:var(--green)}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.accounts{grid-template-columns:1fr}.wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:17px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">UK <span>DERIVE</span></div>
+ <div class="header-right"><div>PERSONAL PORTFOLIO</div><div id="userEmail">Loading account...</div></div>
+</header>
+<main>
+ <div class="eyebrow">ACCOUNT CENTRE / OVERVIEW</div>
+ <h1>My Portfolio</h1>
+ <p class="sub">A clear overview of your separate demo trading accounts and exchange wallet.</p>
+
+ <section class="grid">
+  <div class="card"><small>Trade demo balance</small><div class="value" id="tradeBalance">$0.00</div><small id="tradeStart">Starting balance: --</small></div>
+  <div class="card"><small>Options demo balance</small><div class="value" id="optionsBalance">$0.00</div><small>Separate options account</small></div>
+  <div class="card"><small>Open trade positions</small><div class="value" id="tradeOpen">0</div><small id="tradeExposure">Reserved stake: $0.00</small></div>
+  <div class="card"><small>Combined realised demo P/L</small><div class="value" id="combinedPL">$0.00</div><small>Trade + Options results</small></div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><h2>Account breakdown</h2><span class="tag">DEMO ACCOUNTS</span></div>
+  <div class="accounts">
+   <div class="account"><h3>▥ Trade terminal</h3><div class="value" id="tradeAccountBalance">$0.00</div><div class="meta"><span>Open positions</span><strong id="tradeOpen2">0</strong></div><div class="meta"><span>Closed trades</span><strong id="tradeClosed">0</strong></div><div class="meta"><span>Win rate</span><strong id="tradeWinRate">0%</strong></div><div class="meta"><span>Realised P/L</span><strong id="tradeNet">$0.00</strong></div></div>
+   <div class="account"><h3>▤ Options terminal</h3><div class="value" id="optionsAccountBalance">$0.00</div><div class="meta"><span>Open contracts</span><strong id="optionsOpen">0</strong></div><div class="meta"><span>Settled contracts</span><strong id="optionsClosed">0</strong></div><div class="meta"><span>Winning contracts</span><strong id="optionsWins">0</strong></div><div class="meta"><span>Realised P/L</span><strong id="optionsNet">$0.00</strong></div></div>
+   <div class="account"><h3>⇄ Exchange wallet</h3><div class="value" id="exchangeUSD">10,000.00 USD</div><div class="meta"><span>Wallet assets</span><strong>7 currencies</strong></div><div class="meta"><span>Transactions</span><strong id="exchangeHistory">0</strong></div><div class="meta"><span>Wallet type</span><strong>Demo</strong></div></div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><h2>Exchange wallet holdings</h2><span class="tag">SEPARATE WALLET</span></div>
+  <div class="wallet-grid" id="walletGrid"></div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><h2>Open trade positions</h2><span class="tag">LIVE DEMO STATE</span></div>
+  <div class="table-wrap" id="openTrades"><div class="empty">No open trades.</div></div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><h2>Open options contracts</h2><span class="tag">LIVE DEMO STATE</span></div>
+  <div class="table-wrap" id="openOptions"><div class="empty">No open options contracts.</div></div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><h2>Recent trading activity</h2><span class="tag">LATEST 12</span></div>
+  <div class="table-wrap" id="activity"><div class="empty">No completed trading activity recorded yet.</div></div>
+ </section>
+ <div class="note">DEMO ACCOUNT NOTICE: These balances and transactions are simulated and stored separately in this browser for your signed-in account. They are not real funds, live broker balances, or withdrawable money. Portfolio is read-only and does not combine the Exchange wallet with trading capital.</div>
+ <p class="sub" id="status" style="margin-top:14px">Loading portfolio data...</p>
+</main>
+<nav class="bottom">
+ <a href="dashboard.html">⌂<br>Home</a>
+ <a href="trade.html">▥<br>Trade</a>
+ <a href="options.html">▤<br>Options</a>
+ <a href="exchange.html">⇄<br>Exchange</a>
+ <a class="active" href="portfolio.html">▣<br>Portfolio</a>
+</nav>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://wtxtihogsytstelqseog.supabase.co','sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm');
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=n=>Number.isFinite(Number(n))?Number(n):0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function read(key,fallback,validate){try{const x=JSON.parse(localStorage.getItem(key)||'null');return validate(x)?x:fallback}catch{return fallback}}
+function setPL(id,n){$(id).textContent=money(n);$(id).className='value '+(n<0?'red':n>0?'green':'')}
+function table(rows,headers,empty){if(!rows.length)return '<div class="empty">'+empty+'</div>';return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function render(user){
+ $('userEmail').textContent=user.email||'Verified account';
+ const trade=read('ukderive_demo_v1_'+user.id,{balance:10000,startingBalance:10000,open:[],history:[],won:0,lost:0,net:0},x=>x&&typeof x.balance==='number'&&Array.isArray(x.open)&&Array.isArray(x.history));
+ const options=read('ukderive_options_demo_v1_'+user.id,{balance:10000,net:0,open:[],history:[]},x=>x&&typeof x.balance==='number'&&Array.isArray(x.open)&&Array.isArray(x.history));
+ const exchange=read('ukderive_exchange_demo_v1_'+user.id,{balances:{USD:10000,KES:0,EUR:0,GBP:0,USDT:0,BTC:0,ETH:0},history:[]},x=>x&&x.balances&&typeof x.balances==='object');
+ const tnet=safe(trade.net),onet=safe(options.net);
+ $('tradeBalance').textContent=money(trade.balance);$('tradeAccountBalance').textContent=money(trade.balance);
+ $('tradeStart').textContent='Starting balance: '+money(trade.startingBalance??10000);
+ $('tradeOpen').textContent=trade.open.length;$('tradeOpen2').textContent=trade.open.length;
+ $('tradeExposure').textContent='Reserved stake: '+money(trade.open.reduce((a,x)=>a+safe(x.stake),0));
+ $('tradeClosed').textContent=trade.history.length;
+ const wins=trade.history.filter(x=>x.result==='Won').length;
+ $('tradeWinRate').textContent=trade.history.length?Math.round(wins/trade.history.length*100)+'%':'0%';
+ setPL('tradeNet',tnet);
+ $('optionsBalance').textContent=money(options.balance);$('optionsAccountBalance').textContent=money(options.balance);
+ $('optionsOpen').textContent=options.open.length;$('optionsClosed').textContent=options.history.length;
+ $('optionsWins').textContent=options.history.filter(x=>x.won===true).length;setPL('optionsNet',onet);
+ setPL('combinedPL',tnet+onet);
+ const assets=['USD','KES','EUR','GBP','USDT','BTC','ETH'];
+ $('exchangeUSD').textContent=safe(exchange.balances.USD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USD';
+ $('exchangeHistory').textContent=Array.isArray(exchange.history)?exchange.history.length:0;
+ $('walletGrid').innerHTML=assets.map(code=>'<div class="wallet"><strong>'+code+'</strong><span>'+safe(exchange.balances[code]).toLocaleString('en-US',{maximumFractionDigits:8})+'</span></div>').join('');
+ $('openTrades').innerHTML=table(trade.open.map(x=>'<tr><td>'+esc(x.market)+'</td><td>'+esc(x.direction)+'</td><td>'+money(x.stake)+'</td><td>'+esc(x.source||'Manual')+'</td></tr>'),['Market','Direction','Stake','Source'],'No open trades.');
+ $('openOptions').innerHTML=table(options.open.map(x=>'<tr><td>'+esc(x.market)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.direction)+'</td><td>'+money(x.stake)+'</td><td>'+esc(x.remaining)+' ticks</td></tr>'),['Market','Contract','Prediction','Stake','Remaining'],'No open options contracts.');
+ const activity=[...trade.history.map(x=>({kind:'Trade',market:x.market,result:x.result||'Settled',profit:safe(x.profit),time:x.settledAt||x.createdAt||0})),...options.history.map(x=>({kind:'Options',market:x.market,result:x.won?'Won':'Lost',profit:safe(x.profit),time:x.settledAt||x.createdAt||0}))].sort((a,b)=>safe(b.time)-safe(a.time)).slice(0,12);
+ $('activity').innerHTML=table(activity.map(x=>'<tr><td>'+x.kind+'</td><td>'+esc(x.market)+'</td><td>'+esc(x.result)+'</td><td class="'+(x.profit<0?'red':'green')+'">'+money(x.profit)+'</td><td>'+(x.time?new Date(x.time).toLocaleString():'--')+'</td></tr>'),['Account','Market','Result','P/L','Time'],'No completed trading activity recorded yet.');
+ $('status').textContent='Portfolio refreshed · '+new Date().toLocaleTimeString();
+}
+try{
+ const {data,error}=await supabase.auth.getUser();
+ if(error||!data.user){location.replace('index.html#login');}
+ else if(!data.user.email_confirmed_at){document.body.innerHTML='<main><h1>Email verification required</h1><p>Please verify your email before accessing Portfolio.</p><a href="index.html#login">Return to login</a></main>';}
+ else render(data.user);
+}catch(e){$('status').textContent='Unable to load account. Check your connection and sign in again.';$('status').className='sub error'}
+</script>
+</body>
+</html>

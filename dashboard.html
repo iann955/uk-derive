@@ -907,7 +907,7 @@ document.addEventListener('DOMContentLoaded', function () {
  <a href="#dashboardMarkets" data-dashboard-view="markets">📊<br>Markets</a>
  <a href="exchange.html">⇄<br>Exchange</a>
  <a href="options.html">▤<br>Options</a>
- <a href="#products">▣<br>Portfolio</a>
+ <a href="portfolio.html">▣<br>Portfolio</a>
 </nav>
 
 <script type="module">
@@ -996,7 +996,11 @@ document.querySelectorAll('[data-product]').forEach(button=>{
           window.location.href='options.html';
           return;
         }
-  document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
+  if(button.dataset.product==='Portfolio'){
+ window.location.href='portfolio.html';
+ return;
+}
+document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
   button.classList.add('selected');
   document.getElementById('selection').textContent='Selected: '+button.dataset.product+'. Trading features for this section will be connected next.';
  });
