@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFD Trading | UK DERIVE</title>
+<style>
+:root{--bg:#080d12;--panel:#101923;--line:#20323e;--green:#b7ff45;--muted:#8da0ad;--white:#f2f7fa;--red:#ff6575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:17px 20px;background:#0b1219;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--green)}
+header small{color:var(--muted);font-size:10px}
+main{max-width:1100px;margin:auto;padding:22px 15px}
+.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:30px;margin:9px 0}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
+.card small{color:var(--muted);font-size:11px}.value{font-size:clamp(18px,3vw,25px);font-weight:800;margin-top:9px;overflow-wrap:anywhere}
+.green{color:var(--green)}.red{color:var(--red)}
+.layout{display:grid;grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr);gap:13px}
+.panel h2{font-size:16px;margin:0 0 16px}
+label{display:block;color:var(--muted);font-size:11px;margin:13px 0 6px}
+select,input{width:100%;padding:12px;background:#091119;color:var(--white);border:1px solid #30414d;border-radius:8px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--green)}
+.pricebox{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#091119;border:1px solid var(--line);padding:15px;border-radius:10px;margin-bottom:12px}
+.price{font-size:clamp(21px,4vw,30px);font-weight:850}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+button{border:0;border-radius:8px;padding:13px;font-weight:800;cursor:pointer}
+.buy{background:var(--green);color:#071006}.sell{background:#ff6575;color:#21070a}
+.close{background:#253541;color:white;padding:8px 11px;font-size:11px}
+.secondary{background:#20303b;color:white;margin-top:12px;width:100%}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.spec{background:#0a1219;border:1px solid var(--line);padding:11px;border-radius:8px}
+.spec small{display:block;color:var(--muted);font-size:10px}.spec strong{display:block;margin-top:6px;font-size:13px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:11px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:10px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.notice{margin-top:18px;padding:13px;border:1px solid #34442c;background:#111a13;border-radius:10px;color:#bdc9b6;font-size:11px;line-height:1.6}
+.status{font-size:11px;color:var(--muted);margin-top:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1219;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:10px;line-height:1.6}
+nav a.active{color:var(--green)}
+@media(max-width:720px){.cards{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}main{padding:18px 12px}header{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">UK <span>DERIVE</span></div>
+ <div style="text-align:right"><small>CFD TRADING TERMINAL</small><br><small id="userEmail">Loading account...</small></div>
+</header>
+<main>
+ <div class="eyebrow">MULTI-ASSET CFD / DEMO</div>
+ <h1>CFD Trading</h1>
+ <p class="muted">Trade simulated price movements across Forex, metals, indices and crypto. Open positions and manage your exposure.</p>
+
+ <section class="cards">
+  <div class="card"><small>Account balance</small><div class="value" id="balance">$10,000.00</div></div>
+  <div class="card"><small>Equity</small><div class="value" id="equity">$10,000.00</div></div>
+  <div class="card"><small>Floating P/L</small><div class="value" id="floating">$0.00</div></div>
+  <div class="card"><small>Free margin</small><div class="value" id="freeMargin">$10,000.00</div></div>
+ </section>
+
+ <section class="layout">
+  <div class="panel">
+   <h2>Market price</h2>
+   <label for="market">Select market</label>
+   <select id="market">
+    <optgroup label="Forex">
+     <option value="EUR/USD">EUR/USD</option>
+     <option value="GBP/USD">GBP/USD</option>
+     <option value="USD/JPY">USD/JPY</option>
+    </optgroup>
+    <optgroup label="Metals">
+     <option value="Gold">Gold (XAU/USD)</option>
+     <option value="Silver">Silver (XAG/USD)</option>
+    </optgroup>
+    <optgroup label="Indices">
+     <option value="US30">US 30</option>
+     <option value="NAS100">US Tech 100</option>
+    </optgroup>
+    <optgroup label="Crypto">
+     <option value="BTC/USD">Bitcoin</option>
+     <option value="ETH/USD">Ethereum</option>
+    </optgroup>
+   </select>
+   <div class="pricebox">
+    <div><small class="muted" id="marketName">EUR/USD</small><div class="price" id="price">1.08450</div></div>
+    <div style="text-align:right"><small class="muted">SIMULATED PRICE</small><div class="green" style="font-size:11px;margin-top:8px">● DEMO FEED</div></div>
+   </div>
+   <div class="specs">
+    <div class="spec"><small>Spread (simulated)</small><strong id="spread">0.00015</strong></div>
+    <div class="spec"><small>Market movement</small><strong id="movement">Waiting...</strong></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>Place CFD order</h2>
+   <label for="lots">Position size (lots)</label>
+   <input id="lots" type="number" min="0.01" max="20" step="0.01" value="0.01">
+   <label for="leverage">Leverage</label>
+   <select id="leverage">
+    <option value="10">1:10</option>
+    <option value="50">1:50</option>
+    <option value="100" selected>1:100</option>
+    <option value="200">1:200</option>
+   </select>
+   <label for="sl">Stop Loss price (optional)</label>
+   <input id="sl" type="number" step="any" placeholder="Enter stop loss price">
+   <label for="tp">Take Profit price (optional)</label>
+   <input id="tp" type="number" step="any" placeholder="Enter take profit price">
+   <div class="specs">
+    <div class="spec"><small>Estimated margin</small><strong id="estimatedMargin">$0.00</strong></div>
+    <div class="spec"><small>Open positions</small><strong id="positionCount">0 / 10</strong></div>
+   </div>
+   <div class="actions">
+    <button class="buy" id="buyBtn">BUY / LONG</button>
+    <button class="sell" id="sellBtn">SELL / SHORT</button>
+   </div>
+   <p class="status" id="orderStatus">Choose a market and position size.</p>
+  </div>
+ </section>
+
+ <section class="panel" style="margin-top:14px">
+  <h2>Margin overview</h2>
+  <div class="specs">
+   <div class="spec"><small>Used margin</small><strong id="usedMargin">$0.00</strong></div>
+   <div class="spec"><small>Realised P/L</small><strong id="netPL">$0.00</strong></div>
+  </div>
+ </section>
+
+ <section class="panel" style="margin-top:14px">
+  <h2>Open CFD positions</h2>
+  <div class="tablewrap" id="openPositions"><div class="muted" style="padding:18px">No open positions.</div></div>
+ </section>
+
+ <section class="panel" style="margin-top:14px">
+  <h2>Closed position history</h2>
+  <div class="tablewrap" id="history"><div class="muted" style="padding:18px">No closed positions yet.</div></div>
+ </section>
+
+ <div class="notice">DEMO ONLY: CFD prices and orders on this page are simulated. No live broker connection exists, and no real trades or withdrawals are made. Leverage increases both potential gains and losses. This demo is not a source of real market prices.</div>
+ <p class="status" id="pageStatus">Connecting to account...</p>
+</main>
+
+<nav>
+ <a href="dashboard.html">⌂<br>Home</a>
+ <a href="trade.html">▥<br>Trade</a>
+ <a href="options.html">▤<br>Options</a>
+ <a class="active" href="cfd.html">◈<br>CFD</a>
+ <a href="exchange.html">⇄<br>Exchange</a>
+ <a href="portfolio.html">▣<br>Portfolio</a>
+</nav>
+
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://wtxtihogsytstelqseog.supabase.co','sb_publishable_elZEt_3PqjbJrwZy0zgHaQ_X-ol4YXm');
+const $=id=>document.getElementById(id);
+const KEY_PREFIX='ukderive_cfd_demo_v1_';
+const markets={
+ 'EUR/USD':{price:1.08450,units:100000,spread:0.00015,vol:0.00018},
+ 'GBP/USD':{price:1.27100,units:100000,spread:0.00018,vol:0.00020},
+ 'USD/JPY':{price:149.500,units:100000,spread:0.020,vol:0.00016},
+ 'Gold':{price:2650,units:100,spread:0.35,vol:0.00035},
+ 'Silver':{price:30.50,units:5000,spread:0.025,vol:0.00045},
+ 'US30':{price:39000,units:1,spread:2,vol:0.00022},
+ 'NAS100':{price:17500,units:1,spread:1.5,vol:0.00025},
+ 'BTC/USD':{price:95000,units:1,spread:15,vol:0.00050},
+ 'ETH/USD':{price:3400,units:10,spread:1,vol:0.00045}
+};
+let prices=Object.fromEntries(Object.entries(markets).map(([k,v])=>[k,v.price]));
+let previous={...prices},state=null,userId='';
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=(n,m)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:m==='USD/JPY'?3:m.includes('/')?5:2,maximumFractionDigits:m==='USD/JPY'?3:m.includes('/')?5:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){
+ try{const x=JSON.parse(localStorage.getItem(KEY_PREFIX+userId)||'null');if(x&&typeof x.balance==='number'&&Array.isArray(x.open)&&Array.isArray(x.history))return x}catch(e){}
+ return {balance:10000,startingBalance:10000,net:0,open:[],history:[]};
+}
+function save(){localStorage.setItem(KEY_PREFIX+userId,JSON.stringify(state));render()}
+function pnl(p,price){
+ const diff=(price-p.entry)*markets[p.market].units*p.lots*(p.side==='BUY'?1:-1);
+ return p.market==='USD/JPY'?diff/price:diff;
+}
+function marginFor(market,lots,leverage,price){
+ const spec=markets[market];
+ const notional=price*spec.units*lots;
+ return (market==='USD/JPY'?notional/price:notional)/leverage;
+}
+function floating(){return state.open.reduce((sum,p)=>sum+pnl(p,prices[p.market]),0)}
+function used(){return state.open.reduce((sum,p)=>sum+p.margin,0)}
+function render(){
+ const f=floating(),u=used(),equity=state.balance+f;
+ $('balance').textContent=money(state.balance);
+ $('equity').textContent=money(equity);
+ $('floating').textContent=money(f);
+ $('floating').className='value '+(f<0?'red':'green');
+ $('freeMargin').textContent=money(equity-u);
+ $('usedMargin').textContent=money(u);
+ $('netPL').textContent=money(state.net);
+ $('netPL').className=state.net<0?'red':'green';
+ $('positionCount').textContent=state.open.length+' / 10';
+ $('openPositions').innerHTML=state.open.length?'<table><thead><tr><th>Market</th><th>Side</th><th>Lots</th><th>Entry</th><th>Current</th><th>Floating P/L</th><th>Margin</th><th>Action</th></tr></thead><tbody>'+state.open.map(p=>'<tr><td>'+esc(p.market)+'</td><td class="'+(p.side==='BUY'?'green':'red')+'">'+p.side+'</td><td>'+p.lots.toFixed(2)+'</td><td>'+fmt(p.entry,p.market)+'</td><td>'+fmt(prices[p.market],p.market)+'</td><td class="'+(pnl(p,prices[p.market])<0?'red':'green')+'">'+money(pnl(p,prices[p.market]))+'</td><td>'+money(p.margin)+'</td><td><button class="close" data-close="'+esc(p.id)+'">Close</button></td></tr>').join('')+'</tbody></table>':'<div class="muted" style="padding:18px">No open positions.</div>';
+ $('history').innerHTML=state.history.length?'<table><thead><tr><th>Market</th><th>Side</th><th>Lots</th><th>Entry</th><th>Exit</th><th>Profit / Loss</th><th>Closed</th></tr></thead><tbody>'+state.history.slice(0,30).map(p=>'<tr><td>'+esc(p.market)+'</td><td>'+p.side+'</td><td>'+Number(p.lots).toFixed(2)+'</td><td>'+fmt(p.entry,p.market)+'</td><td>'+fmt(p.exit,p.market)+'</td><td class="'+(p.profit<0?'red':'green')+'">'+money(p.profit)+'</td><td>'+new Date(p.closedAt).toLocaleString()+'</td></tr>').join('')+'</tbody></table>':'<div class="muted" style="padding:18px">No closed positions yet.</div>';
+ updateEstimate();
+}
+function updateEstimate(){
+ const market=$('market').value,lots=Number($('lots').value),lev=Number($('leverage').value);
+ $('price').textContent=fmt(prices[market],market);
+ $('marketName').textContent=market;
+ $('spread').textContent=markets[market].spread;
+ const m=Number.isFinite(lots)&&lots>0?marginFor(market,lots,lev,prices[market]):0;
+ $('estimatedMargin').textContent=money(m);
+ $('movement').textContent=prices[market]>=previous[market]?'▲ Up':'▼ Down';
+}
+function closePosition(id,reason='Manual close'){
+ const i=state.open.findIndex(p=>String(p.id)===String(id));if(i<0)return;
+ const p=state.open[i],exit=prices[p.market],profit=pnl(p,exit);
+ state.balance+=profit;state.net+=profit;
+ state.history.unshift({...p,exit,profit,reason,closedAt:Date.now()});
+ state.open.splice(i,1);save();
+}
+function place(side){
+ const market=$('market').value,lots=Number($('lots').value),leverage=Number($('leverage').value),entry=prices[market];
+ if(!Number.isFinite(lots)||lots<0.01||lots>20){alert('Enter a lot size from 0.01 to 20.');return}
+ if(state.open.length>=10){alert('Maximum 10 open CFD positions.');return}
+ const sl=Number($('sl').value)||0,tp=Number($('tp').value)||0;
+ if(sl&&((side==='BUY'&&sl>=entry)||(side==='SELL'&&sl<=entry))){alert('Stop Loss must be below entry for BUY and above entry for SELL.');return}
+ if(tp&&((side==='BUY'&&tp<=entry)||(side==='SELL'&&tp>=entry))){alert('Take Profit must be above entry for BUY and below entry for SELL.');return}
+ const margin=marginFor(market,lots,leverage,entry);
+ if(margin>state.balance+floating()-used()){alert('Insufficient free margin for this position.');return}
+ const position={id:Date.now()+Math.random(),market,side,lots,leverage,entry,sl,tp,margin,openedAt:Date.now()};
+ state.open.push(position);save();
+ $('orderStatus').textContent=side+' position opened in simulated demo mode.';
+}
+function tick(){
+ for(const [m,s] of Object.entries(markets)){
+  previous[m]=prices[m];
+  prices[m]=Math.max(0.00001,prices[m]*(1+(Math.random()-.5)*s.vol));
+ }
+ const closed=[];
+ for(const p of state.open){
+  const price=prices[p.market];
+  if(p.side==='BUY'&&((p.sl&&price<=p.sl)||(p.tp&&price>=p.tp)))closed.push(p.id);
+  if(p.side==='SELL'&&((p.sl&&price>=p.sl)||(p.tp&&price<=p.tp)))closed.push(p.id);
+ }
+ closed.forEach(id=>closePosition(id,'Stop Loss / Take Profit'));
+ updateEstimate();render();
+}
+$('market').addEventListener('change',updateEstimate);
+$('lots').addEventListener('input',updateEstimate);
+$('leverage').addEventListener('change',updateEstimate);
+$('buyBtn').addEventListener('click',()=>place('BUY'));
+$('sellBtn').addEventListener('click',()=>place('SELL'));
+$('openPositions').addEventListener('click',e=>{
+ const b=e.target.closest('[data-close]');if(b)closePosition(b.dataset.close);
+});
+try{
+ const {data,error}=await supabase.auth.getUser();
+ if(error||!data.user){location.replace('index.html#login')}
+ else if(!data.user.email_confirmed_at){document.body.innerHTML='<main><h2>Email verification required</h2><p>Verify your email before accessing CFD.</p><a href="index.html#login">Return to login</a></main>'}
+ else{
+  userId=data.user.id;
+  $('userEmail').textContent=data.user.email||'Verified account';
+  state=load();render();updateEstimate();
+  $('pageStatus').textContent='CFD demo account ready · Prices are simulated.';
+  setInterval(tick,1500);
+ }
+}catch(e){$('pageStatus').textContent='Unable to load account. Check your connection and sign in again.'}
+</script>
+</body>
+</html>

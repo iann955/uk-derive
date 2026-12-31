@@ -907,6 +907,7 @@ document.addEventListener('DOMContentLoaded', function () {
  <a href="#dashboardMarkets" data-dashboard-view="markets">📊<br>Markets</a>
  <a href="exchange.html">⇄<br>Exchange</a>
  <a href="options.html">▤<br>Options</a>
+                    <a href="cfd.html">◈<br>CFD</a>
  <a href="portfolio.html">▣<br>Portfolio</a>
 </nav>
 
@@ -998,6 +999,10 @@ document.querySelectorAll('[data-product]').forEach(button=>{
         }
   if(button.dataset.product==='Portfolio'){
  window.location.href='portfolio.html';
+ return;
+}
+if(button.dataset.product==='CFDs'){
+ window.location.href='cfd.html';
  return;
 }
 document.querySelectorAll('[data-product]').forEach(item=>item.classList.remove('selected'));
